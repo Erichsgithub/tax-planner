@@ -166,6 +166,18 @@ td.bad{color:var(--bad);font-weight:500}
 .penbox{background:var(--accent-soft);border-radius:6px;padding:14px 18px;display:grid;gap:4px}
 .penbox .pl{display:flex;justify-content:space-between;gap:16px;font-weight:600}
 .penbox p{color:var(--muted);font-size:.9rem}
+.penbox ul.opts{margin:2px 0 0;padding-left:20px;color:var(--muted);font-size:.9rem}
+.brk{display:grid;border-top:1px solid var(--line)}
+.brow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.brow>div{display:grid;gap:2px}
+.brow small{color:var(--muted);font-size:.875rem}
+.brow .ba{font-weight:600;font-size:1.1rem;white-space:nowrap}
+.brow.tot{border-bottom:0}
+.brow.tot b,.brow.tot .ba{font-weight:700}
+.bn{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:700;display:grid;place-items:center;margin-top:1px}
+ul.bl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:.9rem;color:var(--muted)}
+ul.bl li{display:flex;justify-content:space-between;gap:12px;max-width:340px}
+ul.bl b{color:var(--fg);font-weight:500}
 
 ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
 ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:2px}
@@ -613,7 +625,10 @@ body.locked{overflow:hidden}
       <label class="choice"><input type="radio" name="${p}When" value="return"><span><b>With my return, ${fdate(returnDue)}</b><small>Pay everything at once when you file. The late charge keeps growing until then.</small></span></label>
     </div></fieldset>
     <div class="two" data-pick hidden><label class="field"><span class="lbl">Payment date</span><input type="date" id="${p}Date"></label></div></div>
-    <label class="check" data-combine><input type="checkbox" id="${p}Combine"><span>Combine everything due this year into one payment now <span class="muted small">(paying early costs nothing extra)</span></span></label>`;
+    <div class="block" style="gap:8px" data-opts>
+      <label class="check" data-combine><input type="checkbox" id="${p}Combine"><span>Make all my quarterly payments now, in one payment <span class="muted small">(paying early costs nothing extra)</span></span></label>
+      <label class="check" data-payall><input type="checkbox" id="${p}PayAll"><span>Pay 100% of my tax now, so nothing is left for ${fdate(returnDue)}</span></label>
+    </div>`;
   }
   $("f-timing").innerHTML=timingHTML("f",RETURN_DUE);
   $("m-timing").innerHTML=timingHTML("m",RETURN_DUE);
@@ -697,16 +712,18 @@ body.locked{overflow:hidden}
     const atReturn=Math.max(0,total-paid-catchUp-futureSum);
     const items=[]; const dl=d=>(+d===+asOf?"Today, ":"")+fdate(d);
     const ORD=["1st","2nd","3rd","4th"];
-    const restWhy="The rest of your 2026 tax, paid when you file your return. No late charge on this part.";
+    const rest=()=>{ if(atReturn>0.5) items.push({kind:"rest",label:fdate(returnDue),date:returnDue,amt:atReturn,why:"The rest of your tax, due with your return"}); };
     if(when==="return"){
-      if(catchUp+atReturn>0.5) items.push({label:fdate(returnDue),date:returnDue,amt:catchUp+atReturn,why:"Everything you still owe for 2026, paid when you file your return."});
+      if(catchUp+atReturn>0.5) items.push({kind:"returnAll",label:fdate(returnDue),date:returnDue,amt:catchUp+atReturn,why:"Everything, paid with your return"});
+    } else if(o.payAll){
+      if(catchUp+futureSum+atReturn>0.5) items.push({kind:"allNow",label:dl(D),date:D,amt:catchUp+futureSum+atReturn,why:"100% of what you still owe, paid now"});
     } else if(combine&&future.length){
-      items.push({label:dl(D),date:D,amt:catchUp+futureSum,why:"One payment covering "+(catchUp>0.5?"what's past due ("+fmt(catchUp)+") and ":"")+"every remaining quarterly payment ("+fmt(futureSum)+")."});
-      if(atReturn>0.5) items.push({label:fdate(returnDue),date:returnDue,amt:atReturn,why:restWhy,rest:true});
+      items.push({kind:"q",label:dl(D),date:D,amt:catchUp+futureSum,why:"All your remaining quarterly payments, in one"});
+      rest();
     } else {
-      if(catchUp>0.5) items.push({label:dl(D),date:D,amt:catchUp,why:"Catch-up: covers the quarterly payments that are past due."});
-      future.forEach(q=>items.push({label:fdate(q.due),date:q.due,amt:q.amt,why:q.n===3?"Your 4th and last quarterly payment for 2026.":"Your "+ORD[q.n]+" quarterly payment for 2026."}));
-      if(atReturn>0.5) items.push({label:fdate(returnDue),date:returnDue,amt:atReturn,why:restWhy,rest:true});
+      if(catchUp>0.5) items.push({kind:"q",label:dl(D),date:D,amt:catchUp,why:"Past-due quarterly payments"});
+      future.forEach(q=>items.push({kind:"q",label:fdate(q.due),date:q.due,amt:q.amt,why:"Your "+ORD[q.n]+" quarterly payment"+(q.n===3?" (the last one)":"")}));
+      rest();
     }
     return {D,catchUp,future,futureSum,atReturn,items,interest:sum(pen.map(q=>q.penalty)),pen};
   }
@@ -760,33 +777,43 @@ body.locked{overflow:hidden}
     ww.hidden=!past; caught.hidden=past;
     const when=past?(radio(p+"When")||"today"):"today";
     host.querySelector("[data-pick]").hidden=when!=="date";
-    cb.hidden=!(hasFuture&&when!=="return");
-    return {when,pickDate:toDate($(p+"Date").value),combine:$(p+"Combine").checked&&!cb.hidden,caught};
+    const pa=host.querySelector("[data-payall]");
+    pa.hidden=when==="return"||!(hasFuture||past);
+    const payAll=$(p+"PayAll").checked&&!pa.hidden;
+    cb.hidden=!(hasFuture&&when!=="return")||payAll;
+    return {when,pickDate:toDate($(p+"Date").value),combine:$(p+"Combine").checked&&!cb.hidden,payAll,caught};
   }
   function planHTML(plan,o){
-    const {total,paid,chargeName,charge,chargeToday,when,chargeText,jur,need,rule,returnForm,returnDue,chargeHow}=o;
+    const {total,paid,chargeName,charge,chargeToday,when,chargeText,jur,need,rule,returnDue,billedBy}=o;
     const items=plan.items;
     if(!items.length) return `<div class="next"><span class="k">You're all set</span><span class="d">Nothing more to pay for your 2026 ${jur} tax.</span><span class="w">You've paid ${fmt(paid)}, which covers the full ${fmt(total)}.</span></div>`;
-    // explain why the last slice of tax can wait for the return
-    const why=r=>r.rest&&need>0.5?`<b>Why this can wait:</b> to avoid a penalty, your quarterly payments only have to add up to ${fmt(need)} (${rule}). The remaining ${fmt(r.amt)} of your tax is allowed to wait until you file your ${returnForm}, with no penalty. You can pay it sooner if you'd rather be done.`
-      :r.rest?`No quarterly payments are required for you, so your tax is simply due when you file your ${returnForm}.`:r.why;
-    const [first,...rest]=items;
-    let h=`<h2>Your payment plan</h2><div class="next"><span class="k">Your next payment</span><span class="amt">${fmt(first.amt)}</span><span class="d">${first.label}</span><span class="w">${why(first)}</span></div>`;
-    if(rest.length) h+=`<div><p class="eyebrow" style="margin-bottom:6px">After that</p><div class="payplan">${rest.map(r=>`<div class="pay"><span class="d">${r.label}</span><span class="a">${fmt(r.amt)}</span><span class="w">${why(r)}</span></div>`).join("")}</div></div>`;
-    const planTotal=sum(items.map(r=>r.amt));
-    h+=`<div class="payplan"><div class="pay sum"><span class="d">Total tax still to pay</span><span class="a">${fmt(planTotal)}</span><span class="w">Plus the ${fmt(paid)} you've already paid, this covers your full ${fmt(total)} ${jur} tax.${charge>0.005?" The "+chargeName+" below is separate and not included here.":""}</span></div></div>`;
+    const first=items[0];
+    let h=`<h2>Your payment plan</h2><div class="next"><span class="k">Your next payment</span><span class="amt">${fmt(first.amt)}</span><span class="d">${first.label}</span><span class="w">${first.why}</span></div>`;
+    // breakdown: how the year's tax is split
+    const q=items.filter(i=>i.kind==="q"), restI=items.find(i=>i.kind==="rest"), allNow=items.find(i=>i.kind==="allNow"), retAll=items.find(i=>i.kind==="returnAll");
+    const list=a=>a.map(i=>`<li><span>${i.label}</span><b>${fmt(i.amt)}</b></li>`).join("");
+    let rows="";
+    let n=0; const num=()=>`<span class="bn">${++n}</span>`;
+    if(paid>0.5) rows+=`<div class="brow">${num()}<div><b>Already paid</b></div><span class="ba">${fmt(paid)}</span></div>`;
+    if(q.length) rows+=`<div class="brow">${num()}<div><b>Quarterly payments, to avoid a penalty</b><small>${need>0.5?"Target: "+fmt(need)+", which is "+rule+".":""}</small><ul class="bl">${list(q)}</ul></div><span class="ba">${fmt(sum(q.map(i=>i.amt)))}</span></div>`;
+    if(restI) rows+=`<div class="brow">${num()}<div><b>The rest, with your return</b><small>Due ${fdate(returnDue)}. No penalty on this part.</small></div><span class="ba">${fmt(restI.amt)}</span></div>`;
+    if(allNow) rows+=`<div class="brow">${num()}<div><b>Everything now</b><small>${allNow.label}. Your quarterly payments plus the part that could have waited until ${fdate(returnDue)}.</small></div><span class="ba">${fmt(allNow.amt)}</span></div>`;
+    if(retAll) rows+=`<div class="brow">${num()}<div><b>Everything, with your return</b><small>${fdate(returnDue)}. Skipping the quarterly payments is why there's a penalty below.</small></div><span class="ba">${fmt(retAll.amt)}</span></div>`;
+    rows+=`<div class="brow tot"><span></span><div><b>Your 2026 ${jur} tax</b></div><span class="ba">${fmt(total)}</span></div>`;
+    h+=`<div class="brk">${rows}</div>`;
+    // penalty: separate, estimated, two ways to pay it
     const title=chargeName.charAt(0).toUpperCase()+chargeName.slice(1);
-    let text;
-    if(charge<0.005) text=chargeText||"None if you follow this plan. You're only charged this when a quarterly payment is late.";
+    let body;
+    if(charge<0.005) body=`<p>${chargeText||"None, as long as you follow this plan."}</p>`;
     else {
-      const last=items[items.length-1];
-      const planOn= +last.date===+returnDue
-        ? `So plan on about <b>${fmt(last.amt+charge)}</b> on ${fdate(returnDue)}: the ${fmt(last.amt)} of tax above plus about ${fmt(charge)} of ${chargeName}.`
-        : `Plan on paying about ${fmt(charge)} when you file by ${fdate(returnDue)}.`;
-      const grow= when!=="today"&&charge-chargeToday>0.5 ? ` Waiting adds about ${fmt2(charge-chargeToday)}; paying today would bring it to ${fmt2(chargeToday)}.` : " Paying the past-due amount stops it from growing.";
-      text=`<b>This isn't tax.</b> It's a separate late charge, figured like interest, because some quarterly payments weren't made by their due dates. ${chargeText?chargeText+" ":""}It's <b>not included in the payments above</b>, and you don't send it now. ${chargeHow} ${planOn}${grow}`;
+      const last=items[items.length-1], lastIsReturn=+last.date===+returnDue;
+      const grow= when!=="today"&&charge-chargeToday>0.5 ? `<p>Paying today instead would lower it to about ${fmt2(chargeToday)}.</p>` : "";
+      body=`<p><b>Not part of your tax.</b> It's a late charge because some quarterly payments were made after their due dates.${chargeText?" "+chargeText:""}</p>
+        <p style="margin-top:6px">You can either:</p>
+        <ul class="opts"><li>wait for ${billedBy} to figure it after you file and mail you a bill, or</li>
+        <li>${lastIsReturn?`add it to your ${fdate(returnDue)} payment (about <b>${fmt(last.amt+charge)}</b> total)`:`pay it when you file by ${fdate(returnDue)}`}.</li></ul>${grow}`;
     }
-    h+=`<div class="penbox"><div class="pl"><span>${title}, separate from your tax (estimate)</span><span>${fmt2(charge)}</span></div><p>${text}</p></div>`;
+    h+=`<div class="penbox"><div class="pl"><span>Estimated ${chargeName}</span><span>${fmt2(charge)}</span></div>${body}<p class="small" style="margin-top:4px">Estimate only; the actual amount may vary.</p></div>`;
     return h;
   }
 
@@ -843,8 +870,7 @@ body.locked{overflow:hidden}
     $("f-timing").hidden=req===0;
     ft.caught.innerHTML=req===0?"":`<b>You're caught up.</b> Nothing is past due as of ${fdate(asOf)}.`;
     $("f-plan").innerHTML=planHTML(fPlan,{total:T,paid:fpaid,chargeName:"IRS penalty",charge:fPlan.interest,chargeToday:fToday.interest,when:ft.when,jur:"federal",
-      need:sum(fReq),rule:reqWhy,returnForm:"2026 federal return (Form 1040) by April 15, 2027",returnDue:RETURN_DUE,
-      chargeHow:"When you file, it's figured on Form 2210 and added to the amount you pay with your return (or the IRS mails you a bill for it)."});
+      need:sum(fReq),rule:reqWhy,returnDue:RETURN_DUE,billedBy:"the IRS"});
     const fQLeft=sum(fPenNow.map(q=>q.outstanding));
     $("f-detail").innerHTML=bridge("federal",T,fpaid,fQLeft,fPast,RETURN_DUE,fPlan.interest,"IRS penalty")
       +`<div class="table-wrap">${scheduleTable(cum,fReq,fPenNow,DUE,asOf,req===0)}</div>`+creditNote(fpay,fPenNow)
@@ -886,8 +912,7 @@ body.locked{overflow:hidden}
     $("m-timing").hidden=mReq===0;
     mt.caught.innerHTML=mReq===0?"":`<b>You're caught up.</b> Nothing is past due as of ${fdate(asOf)}.`;
     $("m-plan").innerHTML=planHTML(mPlan,{total:miTax,paid:mPaid,chargeName:"interest and penalty",charge:mChg,chargeToday:mChgToday,when:mt.when,jur:"Michigan",
-      need:sum(mReqs),rule:mWhy+(withheld?", after withholding":""),returnForm:"2026 Michigan return (MI-1040) by April 15, 2027",returnDue:RETURN_DUE,
-      chargeHow:"When you file, it's figured on Form MI-2210 and added to what you pay with your MI-1040 (or Treasury mails you a bill for it)."});
+      need:sum(mReqs),rule:mWhy+(withheld?", after withholding":""),returnDue:RETURN_DUE,billedBy:"Michigan Treasury"});
     const mQLeft=sum(mPenNow.map(q=>q.outstanding));
     $("m-detail").innerHTML=bridge("Michigan",miTax,mPaid,mQLeft,mPast,RETURN_DUE,mChg,"interest and penalty")
       +`<div class="table-wrap">${scheduleTable(cum,mReqs,mPenNow,DUE,asOf,mReq===0)}</div>`+creditNote(mpay,mPenNow)
@@ -933,9 +958,8 @@ body.locked{overflow:hidden}
       $(c.prefix+"-timing").hidden=target<0.5;
       tm.caught.innerHTML=target<0.5?"":`<b>You're caught up.</b> Nothing is past due as of ${fdate(asOf)}.`;
       $(c.prefix+"-plan").innerHTML=planHTML(plan,{total:tax,paid,chargeName:"interest",charge:chg,chargeToday:chgT,when:tm.when,jur:c.name,
-        chargeText: chg<0.005 ? (target>0.5?"None, as long as you reach the 70% line by February 1, 2027. This plan does.":"Nothing extra.") : "The city only charges it because you'd end below the 70% line on February 1, 2027; paying before then makes it go away.",
-        need:sum(reqs),rule:"70% of "+(target<seventy-0.5?"your 2025":"this year's")+" "+c.name+" tax",returnForm:"2026 "+c.name+" return ("+c.ret+") by April 30, 2027",returnDue:CITY_RETURN_DUE,
-        chargeHow:"It's added when you file your "+c.ret+" (or the city bills you for it)."});
+        chargeText: chg<0.005 ? (target>0.5?"None, as long as you reach the 70% line by February 1, 2027. This plan does.":"Nothing extra.") : "The city only charges it if you're below the 70% line on February 1, 2027.",
+        need:sum(reqs),rule:"70% of "+(target<seventy-0.5?"your 2025":"this year's")+" "+c.name+" tax",returnDue:CITY_RETURN_DUE,billedBy:"the city"});
       const qLeft=sum(penNow.map(q=>q.outstanding));
       $(c.prefix+"-detail").innerHTML=bridge(c.name,tax,paid,qLeft,past,CITY_RETURN_DUE,chg,"interest")
         +`<div class="table-wrap">${scheduleTable(null,reqs,penNow,CITY_DUE,asOf,target<0.5)}</div>`+creditNote(pay,penNow);
