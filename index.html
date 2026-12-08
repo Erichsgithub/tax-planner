@@ -204,6 +204,17 @@ details.box>div{display:grid;gap:16px}
 .navbar .err{text-align:right}
 @media (max-width:520px){.navbar .btn{padding:11px 14px}}
 [hidden]{display:none!important}
+.eq{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.eq .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.eq .s{font-size:.875rem;color:var(--muted)}
+.eq-total,.eq-part{display:grid;gap:2px;border-radius:8px;padding:14px 16px}
+.eq-total{background:var(--fg);color:#fff}
+.eq-total .k,.eq-total .s{color:#D6D6D6}
+.eq-total .v{font-size:2.2rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.eq-part{border:1px dashed var(--line-strong)}
+.eq-part .v{font-size:1.35rem;font-weight:500;color:var(--muted);line-height:1.2}
+.eq .op{font-size:1.6rem;color:var(--muted);font-weight:300;text-align:center}
+@media (max-width:600px){.eq{grid-template-columns:1fr 1fr;gap:8px}.eq-total{grid-column:1/-1}.eq .op{display:none}.eq-part .k::after{content:" (included above)";text-transform:none;letter-spacing:0;font-weight:500}}
 dialog#disclaimer{max-width:480px;width:calc(100% - 32px);border:0;border-radius:10px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 dialog#disclaimer[open]{display:grid;gap:14px}
 dialog#disclaimer::backdrop{background:rgba(20,20,20,.6)}
@@ -329,17 +340,19 @@ body.locked{overflow:hidden}
 <div class="page" data-step="lastyear">
   <div class="block">
     <h1 tabindex="-1">Last year's taxes and a few settings</h1>
-    <p class="lead">Last year's tax often gives you a lower, easier target: if you pay in at least that much this year, you can't be penalized. You'll find it on your 2025 returns. Leave a box blank if you don't know.</p>
+    <p class="lead">These answers can lower how much you have to pay during the year. None of them are required.</p>
   </div>
   <section class="first">
-    <h2>Your 2025 returns</h2>
+    <h2>Your total tax for 2025</h2>
+    <div class="plain"><b>Why we ask:</b> there are two ways to avoid a penalty for 2026. You can pay <b>90% of this year's tax</b> during the year, <b>or</b> you can pay <b>as much as your total tax for last year (2025)</b>. You only need to meet one. If you earned less or owed little in 2025, the last-year amount is usually the smaller, easier target, and the planner will use it automatically.</div>
+    <p class="note">Don't know, or didn't file a 2025 return? Leave these blank. The planner will use the 90% rule instead.</p>
     <div class="two">
-      <label class="field"><span class="lbl">Total federal tax for 2025</span><span class="money"><input type="text" id="priorTax" inputmode="decimal" placeholder="Form 1040, line 24"></span><span class="hint">Enter 0 if you owed no tax. Leave blank if you don't know.</span><span class="err" id="priorTax-err"></span></label>
-      <label class="field"><span class="lbl">Total Michigan tax for 2025</span><span class="money"><input type="text" id="miPrior" inputmode="decimal" placeholder="MI-1040, line 21"></span><span class="hint">Enter 0 if you owed none. Leave blank if you don't know.</span><span class="err" id="miPrior-err"></span></label>
-      <label class="field" data-city="lansing"><span class="lbl">Total Lansing city tax for 2025</span><span class="money"><input type="text" id="lPrior" inputmode="decimal" placeholder="From your L-1040"></span><span class="hint">Enter 0 if you didn't owe Lansing tax.</span><span class="err" id="lPrior-err"></span></label>
-      <label class="field" data-city="eastlansing"><span class="lbl">Total East Lansing city tax for 2025</span><span class="money"><input type="text" id="ePrior" inputmode="decimal" placeholder="From your EL-1040"></span><span class="hint">Enter 0 if you didn't owe East Lansing tax.</span><span class="err" id="ePrior-err"></span></label>
+      <label class="field"><span class="lbl">Total federal tax for 2025</span><span class="money"><input type="text" id="priorTax" inputmode="decimal" placeholder="Form 1040, line 24"></span><span class="hint">The "total tax" line on your 2025 Form 1040 (line 24), not your refund or balance due. Enter 0 if it was zero.</span><span class="err" id="priorTax-err"></span></label>
+      <label class="field"><span class="lbl">Total Michigan tax for 2025</span><span class="money"><input type="text" id="miPrior" inputmode="decimal" placeholder="MI-1040, line 21"></span><span class="hint">The total tax line on your 2025 MI-1040, not your refund or balance due. Enter 0 if it was zero.</span><span class="err" id="miPrior-err"></span></label>
+      <label class="field" data-city="lansing"><span class="lbl">Total Lansing city tax for 2025</span><span class="money"><input type="text" id="lPrior" inputmode="decimal" placeholder="From your L-1040"></span><span class="hint">Total tax on your 2025 L-1040. Enter 0 if you didn't owe Lansing tax.</span><span class="err" id="lPrior-err"></span></label>
+      <label class="field" data-city="eastlansing"><span class="lbl">Total East Lansing city tax for 2025</span><span class="money"><input type="text" id="ePrior" inputmode="decimal" placeholder="From your EL-1040"></span><span class="hint">Total tax on your 2025 EL-1040. Enter 0 if you didn't owe East Lansing tax.</span><span class="err" id="ePrior-err"></span></label>
     </div>
-    <label class="check"><input type="checkbox" id="highAgi"><span>My 2025 adjusted gross income was over $150,000 ($75,000 if married filing separately). <span class="muted small">Adjusted gross income is Form 1040, line 11. If this is checked, the last-year target goes up to 110%.</span></span></label>
+    <label class="check"><input type="checkbox" id="highAgi"><span>My 2025 adjusted gross income was over $150,000 ($75,000 if married filing separately). <span class="muted small">Adjusted gross income is Form 1040, line 11. Higher earners have to pay 110% of last year's tax instead of 100% to use the last-year rule.</span></span></label>
   </section>
   <section>
     <h2>How should your quarterly amounts be figured?</h2>
@@ -371,20 +384,22 @@ body.locked{overflow:hidden}
 <div class="page" data-step="federal">
   <div class="block">
     <h1 tabindex="-1">Your 2026 federal tax</h1>
-    <p class="lead">You owe two federal taxes on your profit, and both are paid through the same quarterly payments.</p>
+    <p class="lead">This is <b>one bill</b>. It's made of two parts added together, and you pay the total through the same quarterly payments. You don't pay each part separately.</p>
   </div>
-  <div class="figs">
-    <div class="figure"><span class="big" id="f-total">$0</span><span class="lbl">Total federal tax</span></div>
-    <div class="figure"><span class="big" id="f-se">$0</span><span class="lbl">Self-employment tax</span></div>
-    <div class="figure"><span class="big" id="f-it">$0</span><span class="lbl">Federal income tax</span></div>
+  <div class="eq" aria-label="Total federal tax equals self-employment tax plus federal income tax">
+    <div class="eq-total"><span class="k">Your total federal tax</span><span class="v" id="f-total">$0</span><span class="s">This is the amount you owe the IRS for 2026</span></div>
+    <span class="op" aria-hidden="true">=</span>
+    <div class="eq-part"><span class="k">Part 1</span><span class="v" id="f-se">$0</span><span class="s">Self-employment tax</span></div>
+    <span class="op" aria-hidden="true">+</span>
+    <div class="eq-part"><span class="k">Part 2</span><span class="v" id="f-it">$0</span><span class="s">Federal income tax</span></div>
   </div>
   <section>
-    <h2>Part 1: Self-employment tax</h2>
+    <h2>Part 1 of your federal tax: Self-employment tax</h2>
     <p class="note">This is Social Security (12.4%) and Medicare (2.9%). An employee splits these with their employer; on a 1099 you pay both halves. It's figured on 92.35% of your profit, because the IRS lets you leave out the share an employer would have paid.</p>
     <div class="lines" id="f-lines"></div>
   </section>
   <section>
-    <h2>Part 2: Federal income tax</h2>
+    <h2>Part 2 of your federal tax: Income tax</h2>
     <p class="note">Regular income tax, figured after you deduct half of your self-employment tax and the standard deduction.</p>
     <div class="lines" id="f-itlines"></div>
     <p class="note"><b>Included:</b> the 2026 standard deduction and the deduction for half of your self-employment tax. <b>Not included:</b> W-2 wages or withholding, other income, the 20% qualified business income deduction, the One Big Beautiful Bill deductions (tips, overtime, car loan interest, seniors), itemized deductions, and credits. If any of those apply, your real income tax will probably be lower.</p>
@@ -403,7 +418,7 @@ body.locked{overflow:hidden}
   </div>
   <section class="first">
     <h2>How to avoid a penalty</h2>
-    <p class="note">The IRS charges a penalty (really interest) if you don't pay enough during the year. You're in the clear if <b>any one</b> of these is true. The IRS calls these rules "safe harbors."</p>
+    <p class="note">The IRS charges a penalty (really interest) if you don't pay enough during the year. You're in the clear if <b>any one</b> of these is true, so you only need to meet one. For the payment rules, it's not enough to reach the total by January: each quarter's share has to be paid by its own due date. The IRS calls these rules "safe harbors."</p>
     <div class="checklist" id="f-safe"></div>
     <div class="plain" id="f-target"></div>
   </section>
@@ -701,6 +716,15 @@ body.locked{overflow:hidden}
     const m={ok:"✓",no:"✕",na:"?"}[state];
     return `<div class="item"><span class="mark ${state}" aria-hidden="true">${m}</span><div><h3>${title}</h3><p class="muted small">${body}</p><p class="status ${state}">${status}</p></div></div>`;
   }
+  // A paid-in-time rule: the total must be reached AND each quarter's share must be paid by its due date.
+  function ruleItem(title,body,target,paid,pen,asOf){
+    const late=pen.some(q=>q.paidLate>0.5||(q.due<=asOf&&q.outstanding>0.5));
+    let st,txt;
+    if(paid>=target-0.5&&!late){ st="ok"; txt="Done. You've paid "+fmt(paid)+", on time."; }
+    else if(paid>=target-0.5){ st="no"; txt="You've paid enough in total, but some of it came after its due date, so a small penalty applies to the late part."; }
+    else { st="no"; txt="Not yet. You've paid "+fmt(paid)+" of "+fmt(target)+". Each quarter's share is due on its own date; see your plan below."; }
+    return safeItem(st,title,body,txt);
+  }
   function scheduleTable(cum,required,pen,due,asOf,notRequired){
     let h=`<table class="sched"><thead><tr><th>Payment</th><th>Due</th>${cum?'<th class="n">Profit earned by then</th>':""}<th class="n">Amount for this payment</th><th class="n">Paid toward it</th><th class="n">Status</th></tr></thead><tbody>`;
     for(let i=0;i<4;i++){
@@ -793,16 +817,16 @@ body.locked{overflow:hidden}
     if(T<1000){ exempt=`Your federal tax is ${fmt(T)}, under $1,000, so no quarterly payments are needed. Pay it with your return by April 15, 2027.`; req=0; }
     else if(prior===0){ exempt="You owed no federal tax for 2025, so there's no penalty this year no matter when you pay (as long as you were a U.S. citizen or resident all of 2025). Paying quarterly is still a good habit so April isn't a shock."; req=0; }
     else if(prior!==null&&prior*mult<ninety){ req=prior*mult; reqWhy=multTxt+" of your 2025 federal tax"; }
-    const fs=[safeItem(T<1000?"ok":"no","Your federal tax is under $1,000","Small balances don't require quarterly payments.",(T<1000?"Yes. ":"No. ")+"Your federal tax is "+fmt(T)+".")];
-    fs.push(safeItem(fpaid>=ninety-0.5?"ok":"no","You pay at least 90% of this year's tax during the year","That's "+fmt(ninety)+", spread across the four due dates.",fpaid>=ninety-0.5?"Done. You've paid "+fmt(fpaid)+".":"Not yet. You've paid "+fmt(fpaid)+"; "+fmt(ninety-fpaid)+" more is needed by January 15, 2027."));
-    if(prior===null) fs.push(safeItem("na","You pay at least "+multTxt+" of last year's tax","Often the easiest target if last year's tax was small.","Unknown. Add your 2025 federal tax in step 4 to check this."));
-    else if(prior===0) fs.push(safeItem("ok","You owed no tax last year","With no 2025 tax, there's no penalty for 2026.","Yes."));
-    else { const t=prior*mult; fs.push(safeItem(fpaid>=t-0.5?"ok":"no","You pay at least "+multTxt+" of last year's tax","That's "+fmt(t)+", even if this year's tax turns out higher.",fpaid>=t-0.5?"Done. You've paid "+fmt(fpaid)+".":"Not yet. "+fmt(t-fpaid)+" more is needed by January 15, 2027.")); }
-    $("f-safe").innerHTML=(T<1000?fs.slice(0,1):fs).join("");
-    $("f-target").innerHTML=exempt?exempt:`<b>Your target: pay ${fmt(req)} during the year</b>, which is ${reqWhy}. That's the least you can pay quarterly without a penalty. The rest of the ${fmt(T)} can wait until you file by April 15, 2027.`;
+    $("f-target").innerHTML=exempt?exempt:`<b>Your target: pay ${fmt(req)} during the year, split across the four due dates</b>. That's ${reqWhy}${prior!==null&&prior>0&&req<ninety-0.5?", which is smaller than 90% of this year's tax":""}, and it's the least you can pay quarterly without a penalty. The rest of the ${fmt(T)} can wait until you file by April 15, 2027.`;
 
     const fReq=req===0?[0,0,0,0]:annualizedSchedule(cum,x=>fedTax(x,status).total,req,equal);
     const fPenNow=penalty(fReq,DUE,fpay,asOf,fedRate,RETURN_DUE);
+    const fs=[safeItem(T<1000?"ok":"no","You'll owe less than $1,000 when you file","Your 2026 federal tax minus any withholding. (This planner assumes no withholding from a job.)",(T<1000?"Yes. ":"No. ")+"Your federal tax is "+fmt(T)+".")];
+    fs.push(ruleItem("You pay at least 90% of this year's tax, on time","That's "+fmt(ninety)+", paid in four parts by the four due dates (April 15, June 15, September 15 and January 15).",ninety,fpaid,fPenNow,asOf));
+    if(prior===null) fs.push(safeItem("na","You pay at least "+multTxt+" of last year's tax, on time","Your total tax for 2025, paid in four parts by the four due dates. Often the easier target if you earned less in 2025.","Unknown. Add your 2025 federal tax in step 4 to check this."));
+    else if(prior===0) fs.push(safeItem("ok","You owed no federal tax last year","With zero total tax for 2025 (and a full-year 2025 return as a U.S. citizen or resident), there's no penalty for 2026.","Yes."));
+    else fs.push(ruleItem("You pay at least "+multTxt+" of last year's tax, on time","That's "+fmt(prior*mult)+(highAgi?" (110% of your 2025 tax)":" (your 2025 total tax)")+", paid in four parts by the four due dates. Counts only if your 2025 return covered all 12 months.",prior*mult,fpaid,fPenNow,asOf));
+    $("f-safe").innerHTML=(T<1000?fs.slice(0,1):fs).join("");
     const fPast=sum(fPenNow.filter(q=>q.due<=asOf).map(q=>q.outstanding));
     const ft=timingState("f",fPast,fPenNow.some(q=>q.due>asOf&&q.outstanding>0.5));
     const fctx={required:fReq,due:DUE,payments:fpay,asOf,rateFn:fedRate,total:T,paid:fpaid,returnDue:RETURN_DUE,stop:RETURN_DUE};
@@ -832,15 +856,15 @@ body.locked{overflow:hidden}
     if(miOwe<=500){mExempt=`You'll owe ${fmt(miOwe)} after withholding, which is $500 or less, so Michigan doesn't require quarterly payments. Pay it with your MI-1040 by April 15, 2027.`;mReq=0;}
     else if(miPrior===0){mExempt="You owed no Michigan tax for 2025, so there's no Michigan penalty this year. Paying quarterly is still a good idea.";mReq=0;}
     else if(miPrior!==null&&miPrior*mult<mNinety){mReq=Math.max(0,miPrior*mult-withheld);mWhy=multTxt+" of your 2025 Michigan tax";}
-    const ms=[safeItem(miOwe<=500?"ok":"no","You'll owe $500 or less","After any Michigan withholding.",(miOwe<=500?"Yes. ":"No. ")+"You'd owe "+fmt(miOwe)+".")];
-    ms.push(safeItem(mPaid>=mNinety-0.5?"ok":"no","You pay at least 90% of this year's tax during the year","That's "+fmt(mNinety)+", counting withholding and estimated payments.",mPaid>=mNinety-0.5?"Done.":"Not yet. "+fmt(mNinety-mPaid)+" more is needed by January 15, 2027."));
-    if(miPrior===null) ms.push(safeItem("na","You pay at least "+multTxt+" of last year's Michigan tax","Often the easiest target.","Unknown. Add your 2025 Michigan tax in step 4 to check this."));
-    else if(miPrior===0) ms.push(safeItem("ok","You owed no Michigan tax last year","No 2025 tax means no 2026 penalty.","Yes."));
-    else { const t=miPrior*mult; ms.push(safeItem(mPaid>=t-0.5?"ok":"no","You pay at least "+multTxt+" of last year's Michigan tax","That's "+fmt(t)+".",mPaid>=t-0.5?"Done.":"Not yet. "+fmt(t-mPaid)+" more is needed by January 15, 2027.")); }
-    $("m-safe").innerHTML=(miOwe<=500?ms.slice(0,1):ms).join("");
     $("m-target").innerHTML=mExempt?mExempt:`<b>Your target: pay ${fmt(mReq)} in estimated payments</b>, which is ${mWhy}${withheld?" after the "+fmt(withheld)+" withheld":""}. The rest can wait until you file your MI-1040 by April 15, 2027.`;
     const mReqs=mReq===0?[0,0,0,0]:annualizedSchedule(cum,miTaxFn,mReq,equal,withheld);
     const mPenNow=penalty(mReqs,DUE,mpay,asOf,miRate);
+    const ms=[safeItem(miOwe<=500?"ok":"no","You'll owe $500 or less after withholding","Below that, Michigan doesn't require quarterly payments.",(miOwe<=500?"Yes. ":"No. ")+"You'd owe "+fmt(miOwe)+".")];
+    ms.push(ruleItem("You pay at least 90% of this year's tax, on time","That's "+fmt(mNinety)+", counting withholding and estimated payments made by each due date.",mNinety,mPaid,mPenNow,asOf));
+    if(miPrior===null) ms.push(safeItem("na","You pay at least "+multTxt+" of last year's Michigan tax, on time","Your total Michigan tax for 2025. Often the easier target.","Unknown. Add your 2025 Michigan tax in step 4 to check this."));
+    else if(miPrior===0) ms.push(safeItem("ok","You owed no Michigan tax last year","No 2025 tax means no 2026 penalty.","Yes."));
+    else ms.push(ruleItem("You pay at least "+multTxt+" of last year's Michigan tax, on time","That's "+fmt(miPrior*mult)+", paid in four parts by the four due dates.",miPrior*mult,mPaid,mPenNow,asOf));
+    $("m-safe").innerHTML=(miOwe<=500?ms.slice(0,1):ms).join("");
     const mPast=sum(mPenNow.filter(q=>q.due<=asOf).map(q=>q.outstanding));
     const mt=timingState("m",mPast,mPenNow.some(q=>q.due>asOf&&q.outstanding>0.5));
     const mctx={required:mReqs,due:DUE,payments:mpay,asOf,rateFn:miRate,total:miTax,paid:mPaid,returnDue:RETURN_DUE};
