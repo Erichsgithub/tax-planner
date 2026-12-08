@@ -196,7 +196,7 @@ input,select{font-size:16px}
 
   <section class="step">
     <div class="step-head"><span class="eyebrow">Step 1</span><h2>Your net profit, by period</h2>
-      <p>The IRS splits the year into four uneven periods. Enter your net profit for each one. Zero is fine for months before you started. <span class="example-tag">Example figures loaded, replace with yours</span></p></div>
+      <p>The IRS splits the year into four uneven periods. Enter your net profit for each one. Zero is fine for months before you started.</p></div>
     <div class="plain"><b>Enter net profit, not total pay.</b> Net profit = what you were paid, minus your business expenses (software, supplies, mileage, a home office). If you were paid $10,000 and spent $1,500 on work costs, enter $8,500. No expenses? Then net profit is the same as what you were paid.</div>
     <div class="row" style="border-bottom:0;padding:8px 0 0;margin-bottom:-10px"><span class="eyebrow">Period</span><span class="eyebrow">Net profit (pay minus expenses)</span></div>
     <div class="rows" id="incomeRows"></div>
@@ -324,7 +324,7 @@ input,select{font-size:16px}
       <p>Michigan starts from your federal income, which already includes the deduction for half of your SE tax, then subtracts a $5,900 exemption for you and each dependent.</p></div>
     <div class="carry"><span>Net profit from the Federal page</span><b id="mi-carry">$0</b></div>
     <div class="two">
-      <label class="field"><span class="lbl">Exemptions</span><input type="number" id="miExempt" min="0" max="15" step="1" value="1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. If someone else claims you, enter 0.</span></label>
+      <label class="field"><span class="lbl">Exemptions</span><input type="number" id="miExempt" min="0" max="15" step="1" placeholder="e.g. 1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. If someone else claims you, enter 0.</span></label>
       <label class="field"><span class="lbl">Michigan tax withheld from a W-2 job in 2026</span><span class="money"><input type="number" id="miWithheld" min="0" step="50" placeholder="0" inputmode="decimal"></span><span class="hint">Optional. Withholding counts toward what you've paid in.</span></label>
     </div>
     <div class="lines" id="mi-lines"></div>
@@ -391,8 +391,8 @@ input,select{font-size:16px}
       <div class="field"><span class="lbl">Where do you live?</span>
         <div class="radio-row"><label><input type="radio" name="lnRes" value="res" checked> Inside Lansing (1%)</label><label><input type="radio" name="lnRes" value="non"> Outside Lansing, but some work is done in the city (0.5%)</label></div></div>
       <div class="two">
-        <label class="field" id="lnShareField" hidden><span class="lbl">Share of your work done inside Lansing</span><input type="number" id="lnShare" min="0" max="100" step="5" value="100" inputmode="numeric"><span class="hint">Percent. Remote work from home outside the city doesn't count.</span></label>
-        <label class="field"><span class="lbl">Exemptions</span><input type="number" id="lnExempt" min="0" max="15" step="1" value="1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. $600 each.</span></label>
+        <label class="field" id="lnShareField" hidden><span class="lbl">Share of your work done inside Lansing</span><input type="number" id="lnShare" min="0" max="100" step="5" placeholder="e.g. 50" inputmode="numeric"><span class="hint">Percent. Remote work from home outside the city doesn't count.</span></label>
+        <label class="field"><span class="lbl">Exemptions</span><input type="number" id="lnExempt" min="0" max="15" step="1" placeholder="e.g. 1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. $600 each.</span></label>
         <label class="field"><span class="lbl">Total tax on your 2025 Lansing return</span><span class="money"><input type="number" id="lnPrior" min="0" step="10" placeholder="optional" inputmode="decimal"></span><span class="hint">Used for the second safe harbor below.</span></label>
       </div>
     </div>
@@ -464,8 +464,7 @@ input,select{font-size:16px}
   const optional=id=>{const v=$(id).value.trim();return v===""?null:Math.max(0,parseFloat(v)||0);};
 
   // ---------- repeated input rows ----------
-  const SAMPLE=[0,0,9000,12000];
-  $("incomeRows").innerHTML=PERIODS.map((p,i)=>`<label class="row"><span class="when"><b>${p.label}</b><span>${p.short} · ${p.months} months</span></span><span class="money"><input type="number" id="inc${i}" min="0" step="100" value="${SAMPLE[i]}" inputmode="decimal" aria-label="Net profit ${p.label}"></span></label>`).join("")
+  $("incomeRows").innerHTML=PERIODS.map((p,i)=>`<label class="row"><span class="when"><b>${p.label}</b><span>${p.short} · ${p.months} months</span></span><span class="money"><input type="number" id="inc${i}" min="0" step="100" placeholder="0" inputmode="decimal" aria-label="Net profit ${p.label}"></span></label>`).join("")
     +`<div class="row total"><span>Net profit for the year</span><span id="incTotal">$0</span></div>`;
   function paidRows(prefix,due,labels){
     return [0,1,2,3].map(i=>`<div class="row three"><span class="when"><b>Payment ${i+1}</b><span>${labels?labels[i]+" · ":""}due ${fdate(due[i])}</span></span><span class="money"><input type="number" id="${prefix}p${i}" min="0" step="50" placeholder="0" inputmode="decimal" aria-label="Payment ${i+1} amount"></span><input type="date" id="${prefix}d${i}" aria-label="Payment ${i+1} date"></div>`).join("")
