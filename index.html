@@ -1,0 +1,763 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quarterly SE Tax Planner</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow reading column, numbered steps, inputs inline where they're needed. Single light theme by design. */
+:root{
+  --bg:#FFFFFF; --fg:#1A1A1A; --muted:#656565; --line:#E3E3E3; --line-strong:#B9B9B9; --field:#FFFFFF;
+  --accent:#1F3A5F; --accent-soft:#EEF2F7;
+  --ok:#2E7D4F; --bad:#B3261E;
+  --font:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;font-weight:600}
+h1{font-size:1.75rem;letter-spacing:-.015em}
+h2{font-size:1.35rem;letter-spacing:-.01em}
+h3{font-size:1rem}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.col{max-width:720px;margin:0 auto}
+
+.top{border-bottom:1px solid var(--line);margin-bottom:8px}
+.top .col{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0 0}
+.brand{font-weight:700;letter-spacing:-.01em;padding-bottom:18px}
+nav{display:flex;gap:4px}
+nav a{display:block;padding:10px 12px 16px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:.95rem}
+nav a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--fg)}
+nav a:hover{color:var(--fg)}
+
+.intro{padding:36px 0 8px;display:grid;gap:12px}
+.intro p{max-width:62ch;color:var(--muted)}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:10px 14px;max-width:none}
+.privacy svg{flex:none;margin-top:3px}
+.page{display:none}
+.page.active{display:block}
+
+.step{padding:36px 0;border-top:1px solid var(--line);display:grid;gap:18px}
+.step:first-of-type{border-top:0}
+.step-head{display:grid;gap:6px}
+.step-head p{color:var(--muted);max-width:62ch}
+
+.fields{display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field>span.lbl{font-weight:500}
+.field .hint{color:var(--muted);font-size:.875rem}
+input,select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;width:100%;min-width:0;line-height:1.3}
+input::placeholder{color:#A3A3A3}
+input:disabled{background:#F4F4F4;color:#9A9A9A}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.money{position:relative}
+.money input{padding-left:26px}
+.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.radio-row{display:flex;gap:18px;flex-wrap:wrap}
+.radio-row label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.radio-row input{width:18px;height:18px;accent-color:var(--accent)}
+
+.rows{display:grid;gap:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .when{display:grid;gap:2px}
+.row .when b{font-weight:600}
+.row .when span{color:var(--muted);font-size:.85rem}
+.row.total{font-weight:600}
+.row.total>span:last-child{text-align:right;font-size:1.1rem}
+.row.three{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:520px){.row.three{grid-template-columns:1fr 1fr}.row.three .when{grid-column:1/-1}}
+.rows.off .row{opacity:.5}
+.example-tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:middle;font-weight:500}
+
+.figure{display:grid;gap:4px}
+.figure .big{font-size:2rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.figure .lbl{color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
+.lines{border-top:1px solid var(--line)}
+.lines div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lines div.sum{font-weight:600}
+.lines div span:last-child{white-space:nowrap}
+.note{color:var(--muted);font-size:.9rem;max-width:62ch}
+.plain{background:var(--accent-soft);padding:16px 18px;border-radius:6px;max-width:none}
+.plain b{font-weight:600}
+.owe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:6px}
+.owe>div{padding:14px 16px;display:grid;gap:2px}
+.owe>div+div{border-left:1px solid var(--line)}
+.owe .v{font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+.owe .lbl{color:var(--muted);font-size:.875rem}
+@media (max-width:520px){.owe{grid-template-columns:1fr}.owe>div+div{border-left:0;border-top:1px solid var(--line)}}
+
+.checklist{display:grid;gap:0;border-top:1px solid var(--line)}
+.checklist .item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;margin-top:2px;color:#fff}
+.mark.ok{background:var(--ok)}
+.mark.no{background:var(--bad)}
+.item h3{margin-bottom:2px}
+.item .status{font-weight:500;margin-top:4px}
+.item .status.ok{color:var(--ok)}
+.item .status.no{color:var(--bad)}
+
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;padding-right:0;padding-left:12px}
+tr.foot td{font-weight:600;border-bottom:0}
+td.ok{color:var(--ok);font-weight:500}
+td.bad{color:var(--bad);font-weight:500}
+
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.9rem;font-weight:500;padding:8px 14px;background:#fff;border:0;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button[aria-selected="true"]{background:var(--fg);color:#fff}
+.plan{display:grid;gap:14px}
+.modeseg{margin-top:2px}
+.rates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.rates{grid-template-columns:repeat(2,1fr)}}
+.rates label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:2px}
+ol.steps li::before{counter-increment:s;content:counter(s) ".";font-weight:600;color:var(--muted);grid-row:1 / span 2}
+ol.steps li>b{display:block;font-weight:600;grid-column:2}
+ol.steps li>span{color:var(--muted);font-size:.95rem;grid-column:2;max-width:62ch}
+.methods{display:grid;gap:0;border-top:1px solid var(--line)}
+.method{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+@media (max-width:520px){.method{grid-template-columns:1fr}}
+.method b{font-weight:600}
+.method p{color:var(--muted);font-size:.95rem}
+
+pre.summary{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.5;border:1px solid var(--line);border-radius:6px;padding:16px;white-space:pre-wrap;word-break:break-word;margin:0;background:#FAFAFA}
+.btn{font:inherit;font-weight:600;font-size:.95rem;padding:10px 18px;border-radius:6px;border:1px solid var(--fg);background:var(--fg);color:#fff;cursor:pointer}
+.btn-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-weight:400}
+details[open] summary::after{content:"–"}
+details p,details ul{margin:10px 0 0;color:var(--muted);font-size:.95rem;max-width:64ch}
+details ul{padding-left:18px}
+.carry{padding:14px 18px;border:1px solid var(--line);border-radius:6px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.carry b{font-size:1.2rem;font-weight:600}
+/* Phones: stack the schedule into cards, stack the tabs, keep inputs at 16px so iOS doesn't zoom */
+@media (max-width:600px){
+  #schedule,#mi-schedule,#ln-schedule{font-size:.95rem}
+  #schedule thead,#mi-schedule thead,#ln-schedule thead{display:none}
+  #schedule tr,#mi-schedule tr,#ln-schedule tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  #schedule td,#mi-schedule td,#ln-schedule td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal;text-align:right}
+  #schedule td::before,#mi-schedule td::before,#ln-schedule td::before{content:attr(data-label);color:var(--muted);text-align:left;font-weight:400}
+  #schedule td.ph,#mi-schedule td.ph,#ln-schedule td.ph{font-weight:600;padding-bottom:4px;justify-content:flex-start;gap:5px}
+  #schedule td.ph::before,#mi-schedule td.ph::before,#ln-schedule td.ph::before{color:var(--fg);font-weight:600}
+  #schedule tr.foot td.ph::before,#mi-schedule tr.foot td.ph::before,#ln-schedule tr.foot td.ph::before{content:""}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1 1 0;padding:11px 8px}
+  #when{flex-direction:column}
+  #when button+button{border-left:0;border-top:1px solid var(--line-strong)}
+}
+input,select{font-size:16px}
+.plan-title{font-weight:600;font-size:1.05rem}
+.payplan{display:grid;border-top:1px solid var(--line)}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pay .d{font-weight:600}
+.pay .w{color:var(--muted);font-size:.9rem;grid-column:1}
+.pay .a{grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right;font-size:1.25rem;font-weight:600;white-space:nowrap}
+.penbox{background:var(--accent-soft);border-radius:6px;padding:14px 18px;display:grid;gap:4px}
+.penbox .pl{display:flex;justify-content:space-between;gap:16px;font-weight:600}
+.penbox p{color:var(--muted);font-size:.9rem}
+</style>
+
+<div class="top"><div class="col">
+  <div class="brand">Quarterly SE Tax Planner</div>
+  <nav aria-label="Pages">
+    <a href="#federal" data-page="federal" aria-current="page">Federal</a>
+    <a href="#michigan" data-page="michigan">Michigan</a>
+    <a href="#lansing" data-page="lansing">Lansing</a>
+  </nav>
+</div></div>
+
+<!-- ============================ FEDERAL ============================ -->
+<div class="page active col" id="page-federal">
+  <div class="intro">
+    <h1>Taxes on 1099 income, one quarter at a time</h1>
+    <p>If you get paid on a 1099 and nobody withholds tax for you, the IRS expects you to pay as you go. Your federal bill has two parts: <b>self-employment tax</b> (Social Security and Medicare) and <b>federal income tax</b>. Enter what you earned and what you've paid, and this page shows what you owe, when to pay it, whether you're safe from a penalty, and what waiting would cost. Tax year 2026.</p>
+    <p class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span>Nothing you type here is saved or sent anywhere. The math runs in your browser, and your entries clear when you close or refresh the page.</span></p>
+  </div>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 1</span><h2>Your net profit, by period</h2>
+      <p>The IRS splits the year into four uneven periods. Enter your net profit for each one. Zero is fine for months before you started. <span class="example-tag">Example figures loaded, replace with yours</span></p></div>
+    <div class="plain"><b>Enter net profit, not total pay.</b> Net profit = what you were paid, minus your business expenses (software, supplies, mileage, a home office). If you were paid $10,000 and spent $1,500 on work costs, enter $8,500. No expenses? Then net profit is the same as what you were paid.</div>
+    <div class="row" style="border-bottom:0;padding:8px 0 0;margin-bottom:-10px"><span class="eyebrow">Period</span><span class="eyebrow">Net profit (pay minus expenses)</span></div>
+    <div class="rows" id="incomeRows"></div>
+    <div class="two">
+      <label class="field"><span class="lbl">Filing status</span>
+        <select id="status"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="mfs">Married filing separately</option><option value="hoh">Head of household</option></select>
+        <span class="hint">Only matters above $200,000 of profit, where an extra 0.9% Medicare tax starts.</span></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 2</span><h2>What you've already paid</h2>
+      <p>Estimated payments you've sent the IRS for 2026, one line per due date. Leave the date blank if you paid on time.</p></div>
+    <label class="check"><input type="checkbox" id="noPay"><span>I haven't made any 2026 estimated payments yet</span></label>
+    <div class="rows" id="paidRows"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 3</span><h2>Your 2026 federal tax</h2>
+      <p>You owe two federal taxes on your profit, and both are paid through the same quarterly payments.</p></div>
+    <div class="plain"><b>Federal tax = self-employment tax + federal income tax.</b><br>Self-employment tax is Social Security (12.4%) and Medicare (2.9%). An employee splits these with their employer; on a 1099 you pay both halves. Federal income tax is on top of that, figured on your profit after deductions.</div>
+    <div class="figs">
+      <div class="figure"><span class="big" id="f-total">$0</span><span class="lbl">Total federal tax</span></div>
+      <div class="figure"><span class="big" id="f-se">$0</span><span class="lbl">Self-employment tax</span></div>
+      <div class="figure"><span class="big" id="f-it">$0</span><span class="lbl">Federal income tax</span></div>
+    </div>
+    <h3>Part 1: Self-employment tax (Social Security + Medicare)</h3>
+    <div class="lines" id="f-lines"></div>
+    <h3>Part 2: Federal income tax</h3>
+    <div class="lines" id="f-itlines"></div>
+    <p class="note"><b>What's included:</b> the 2026 standard deduction and the required deduction for half of your self-employment tax. <b>What's not:</b> any other adjustments to income, the One Big Beautiful Bill deductions (tips, overtime, car loan interest, the senior deduction), the 20% qualified business income deduction, itemized deductions, or tax credits. It also assumes this profit is your only income. If any of those apply to you, your real income tax will likely be lower.</p>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 4</span><h2>Are you safe from a penalty?</h2>
+      <p>The IRS charges interest if you don't pay enough during the year. You're safe if <b>any one</b> of these is true. Enter last year's tax so the third one can be checked.</p></div>
+    <div class="two">
+      <label class="field"><span class="lbl">Total tax on your 2025 federal return</span><span class="money"><input type="number" id="priorTax" min="0" step="100" placeholder="Form 1040, line 24" inputmode="decimal"></span><span class="hint">Leave blank if you don't know. Enter 0 if you owed nothing.</span></label>
+      <label class="check" style="align-self:end;padding-bottom:28px"><input type="checkbox" id="highAgi"><span>My 2025 income (AGI) was over $150,000</span></label>
+    </div>
+    <div class="checklist" id="safeHarbor"></div>
+    <div class="plain" id="target"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 5</span><h2>What to pay, and when</h2>
+      <p>Here's where you stand, and a payment plan based on when you want to pay.</p></div>
+    <div class="owe" id="owe"></div>
+    <div class="table-wrap"><table id="schedule"></table></div>
+    <div id="scheduleNote" class="note"></div>
+    <div class="lines" id="reconcile"></div>
+    <div class="field" id="whenField"><span class="lbl">When do you want to pay what's past due?</span>
+      <div class="seg" role="tablist" id="when">
+        <button role="tab" aria-selected="true" data-when="today">Today</button>
+        <button role="tab" aria-selected="false" data-when="date">On a date I pick</button>
+        <button role="tab" aria-selected="false" data-when="return">With my return, April 15, 2027</button>
+      </div>
+      <div class="two" id="pickWrap" hidden style="margin-top:8px"><label class="field"><span class="lbl">Payment date</span><input type="date" id="pickDate"></label></div>
+    </div>
+    <div class="plan" id="plan"></div>
+    <div>
+      <details><summary>Can I skip the January 15 payment?</summary><div id="skipNote"></div></details>
+      <details><summary>Can the penalty be waived?</summary><p>Usually not. The IRS's "first-time abatement" applies to late-filing and late-payment penalties, not to this one. The estimated tax penalty is waived only for a casualty, disaster, or similar unusual circumstance, or if you retired after turning 62 or became disabled this year or last and had a reasonable cause. You ask on Form 2210, Part II, box A, with a short explanation. Otherwise the safe harbor rules in Step 4 and the income-based schedule here are the only ways around it.</p></details>
+      <details><summary>Adjust the assumptions</summary>
+        <div class="two" style="margin-top:12px"><label class="field"><span class="lbl">Today's date</span><input type="date" id="asOf"><span class="hint">Penalty is estimated through this day.</span></label></div>
+        <p style="margin-top:14px"><b style="color:var(--fg)">IRS underpayment rate by quarter</b> (annual %). The IRS sets these quarterly. The penalty stops running on April 15, 2027, so only the January to March 2027 rate matters for 2027.</p>
+        <div class="rates" style="margin-top:8px">
+          <label>Jan–Mar 2026<input type="number" id="r0" value="7" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          <label>Apr–Jun 2026<input type="number" id="r1" value="6" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          <label>Jul–Sep 2026<input type="number" id="r2" value="7" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          <label>Oct–Dec 2026<input type="number" id="r3" value="7" min="0" max="20" step="0.5" inputmode="decimal"></label>
+          <label>Jan–Apr 2027<input type="number" id="r4" value="8" min="0" max="20" step="0.5" inputmode="decimal"></label>
+        </div>
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="equalMethod"><span>Use four equal payments instead of income-based amounts. Simpler, but if your income started late you'll overpay early. The IRS assumes this unless you attach Form 2210 Schedule AI.</span></label>
+      </details>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 6</span><h2>How to pay the IRS</h2>
+      <p>About five minutes online. Every method is free except paying by card.</p></div>
+    <ol class="steps">
+      <li><b>Know your amount</b><span>Use the plan in Step 5. Rounding up a little is fine.</span></li>
+      <li><b>Go to IRS Direct Pay</b><span>irs.gov/payments/direct-pay. No account needed. You confirm who you are with details from a prior-year return.</span></li>
+      <li><b>Choose the right labels</b><span>Reason: <b>Estimated tax</b>. Apply to: <b>1040-ES</b>. Tax period: <b>2026</b>. Picking the wrong year is the most common mistake.</span></li>
+      <li><b>Pay from your bank account</b><span>Enter routing and account numbers. You can schedule the payment up to a year ahead.</span></li>
+      <li><b>Save the confirmation number</b><span>Then add the payment in Step 2 so this page updates.</span></li>
+    </ol>
+    <div class="methods">
+      <div class="method"><b>Direct Pay</b><p>Fastest for a one-off payment. <a href="https://www.irs.gov/payments/direct-pay" target="_blank" rel="noopener">irs.gov/payments/direct-pay</a></p></div>
+      <div class="method"><b>IRS Online Account</b><p>Sign in with ID.me to see your payment history and pay in the same place. <a href="https://www.irs.gov/payments/your-online-account" target="_blank" rel="noopener">irs.gov/payments/your-online-account</a></p></div>
+      <div class="method"><b>EFTPS</b><p>Best if you want to schedule all four payments at once. Enrollment takes about a week by mail. <a href="https://www.eftps.gov" target="_blank" rel="noopener">eftps.gov</a></p></div>
+      <div class="method"><b>Debit or credit card</b><p>Through an IRS-approved processor; a fee of roughly 2% applies. <a href="https://www.irs.gov/payments/pay-your-taxes-by-debit-or-credit-card" target="_blank" rel="noopener">irs.gov/payments</a></p></div>
+      <div class="method"><b>Check by mail</b><p>Print a Form 1040-ES voucher, write "2026 Form 1040-ES" and your SSN on the check, and mail to the address for your state in the form instructions. The postmark date counts. <a href="https://www.irs.gov/forms-pubs/about-form-1040-es" target="_blank" rel="noopener">About Form 1040-ES</a></p></div>
+    </div>
+    <p class="note">Michigan and Lansing have their own payments and their own websites. See the other two pages above.</p>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Keep a copy</span><h2>Your summary</h2></div>
+    <pre class="summary" id="summary"></pre>
+    <div class="btn-row"><button class="btn" type="button" id="copyBtn">Copy summary</button><span class="small muted" id="copyMsg" aria-live="polite"></span></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><h2>Good to know</h2></div>
+    <div>
+      <details><summary>What counts as self-employment income</summary><p>Money you earned working for yourself: 1099-NEC pay, cash or app payments for services, gig work, consulting. Not W-2 wages, interest, or investment gains. If a campaign or client controlled your hours and how you worked, you may have been an employee instead; that's worth confirming.</p></details>
+      <details><summary>The 2026 numbers behind the math</summary><ul><li>Rate: 15.3% on 92.35% of net profit (12.4% Social Security + 2.9% Medicare)</li><li>Social Security stops at $184,500 of SE earnings; Medicare never stops</li><li>Extra 0.9% Medicare above $200,000 (single or head of household), $250,000 (married jointly), $125,000 (married separately)</li><li>No SE tax if SE earnings are under $400</li><li>Standard deduction: $16,100 single or married filing separately, $32,200 married filing jointly, $24,150 head of household</li><li>Income tax brackets: 10%, 12%, 22%, 24%, 32%, 35%, 37%. For single filers the 12% bracket starts at $12,400 of taxable income and 22% at $50,400.</li><li>Due dates: April 15, June 15, September 15, 2026 and January 15, 2027</li><li>Penalty rate: 7% for January to March 2026, 6% for April to June, 7% for July to December, and 8% for January to March 2027. The IRS sets it each quarter at the federal short-term rate plus 3 points.</li></ul></details>
+      <details><summary>Why the four periods are uneven</summary><p>The IRS periods are January to March, April to May, June to August, and September to December. They don't line up with calendar quarters. Each payment covers the income earned in its period, which is why a late-year start means small or zero early payments.</p></details>
+      <details><summary>How the penalty estimate is figured</summary><p>Payments are applied to the oldest unpaid installment first, the way the IRS does it. Interest runs from each due date until the payment date, or until today's date for anything still unpaid, using the IRS rate in force in each quarter. This matches how Form 2210 works; small differences can come from rounding and from day-counting conventions.</p></details>
+      <details><summary>This isn't tax advice</summary><p>It's a planning estimate. It uses the standard deduction only, and doesn't know about W-2 withholding, other income, adjustments, One Big Beautiful Bill deductions, the qualified business income deduction, or credits. Confirm with the Form 1040-ES and Form 2210 instructions or a tax professional before relying on it.</p></details>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ MICHIGAN ============================ -->
+<div class="page col" id="page-michigan">
+  <div class="intro">
+    <h1>Michigan estimated payments</h1>
+    <p>Michigan taxes your profit too, at a flat 4.25%, and expects quarterly payments on the same dates as the IRS if you'll owe more than $500. The income you entered on the Federal page carries over.</p>
+  </div>
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 1</span><h2>Your Michigan taxable income</h2>
+      <p>Michigan starts from your federal income, which already includes the deduction for half of your SE tax, then subtracts a $5,900 exemption for you and each dependent.</p></div>
+    <div class="carry"><span>Net profit from the Federal page</span><b id="mi-carry">$0</b></div>
+    <div class="two">
+      <label class="field"><span class="lbl">Exemptions</span><input type="number" id="miExempt" min="0" max="15" step="1" value="1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. If someone else claims you, enter 0.</span></label>
+      <label class="field"><span class="lbl">Michigan tax withheld from a W-2 job in 2026</span><span class="money"><input type="number" id="miWithheld" min="0" step="50" placeholder="0" inputmode="decimal"></span><span class="hint">Optional. Withholding counts toward what you've paid in.</span></label>
+    </div>
+    <div class="lines" id="mi-lines"></div>
+    <div class="figs">
+      <div class="figure"><span class="big" id="mi-tax">$0</span><span class="lbl">Michigan tax on your profit</span></div>
+      <div class="figure"><span class="big" id="mi-owe">$0</span><span class="lbl">After withholding</span></div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 2</span><h2>What you've already paid Michigan</h2></div>
+    <div class="rows" id="mi-paidRows"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 3</span><h2>Are you safe from a Michigan penalty?</h2>
+      <p>Same idea as federal. You're safe if any one of these is true.</p></div>
+    <div class="two">
+      <label class="field"><span class="lbl">Total tax on your 2025 Michigan return</span><span class="money"><input type="number" id="miPrior" min="0" step="50" placeholder="MI-1040, line 21" inputmode="decimal"></span><span class="hint">Leave blank if unsure. Enter 0 if you owed nothing.</span></label>
+    </div>
+    <div class="checklist" id="mi-safe"></div>
+    <div class="plain" id="mi-target"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 4</span><h2>What to pay, and when</h2>
+      <p>Michigan uses the same four periods and due dates as the IRS and allows the same income-based method (form MI-2210). Michigan's penalty is steeper than the IRS's: 10% of each quarter's shortfall, or 25% if you made no payments at all, plus interest.</p></div>
+    <div class="owe" id="mi-oweBox"></div>
+    <div class="table-wrap"><table id="mi-schedule"></table></div>
+    <div class="plan" id="mi-plan"></div>
+    <p class="note" id="mi-note"></p>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 5</span><h2>How to pay Michigan</h2></div>
+    <ol class="steps">
+      <li><b>Go to Michigan Treasury's online payment page</b><span>michigan.gov/taxes, then Individual Income Tax, then Pay. Choose <b>Estimated tax (MI-1040ES)</b> and tax year <b>2026</b>.</span></li>
+      <li><b>Pay by bank account (free) or card (fee)</b><span>You'll need your SSN and the amount. Save the confirmation number.</span></li>
+      <li><b>Or mail a check</b><span>Print the MI-1040ES voucher, write "2026 MI-1040ES" and your SSN on the check, and mail to the Michigan Department of Treasury address printed on the voucher.</span></li>
+    </ol>
+    <div class="methods">
+      <div class="method"><b>Pay online</b><p><a href="https://www.michigan.gov/taxes/iit/estimated-payments" target="_blank" rel="noopener">michigan.gov/taxes/iit/estimated-payments</a></p></div>
+      <div class="method"><b>Form MI-1040ES</b><p>Vouchers and instructions. <a href="https://www.michigan.gov/taxes/iit/forms" target="_blank" rel="noopener">michigan.gov/taxes/iit/forms</a></p></div>
+      <div class="method"><b>Interest rate</b><p>Michigan sets it twice a year: 8.48% through June 30, 2026, 7.85% for July to December, and 7.77% for January to June 2027. <a href="https://www.michigan.gov/taxes/interest-rate" target="_blank" rel="noopener">michigan.gov/taxes/interest-rate</a></p></div>
+    </div>
+    <div>
+      <details><summary>Michigan details used here</summary><ul><li>Flat rate 4.25% for 2026</li><li>Personal exemption $5,900 per person</li><li>Estimates required if you expect to owe more than $500 after withholding</li><li>Safe harbors: 90% of this year's tax, or 100% of last year's (110% if last year's AGI was over $150,000)</li><li>Penalty: 10% of the underpaid amount for each quarter (at least $10 a quarter), or 25% if no estimates were paid (at least $25 a quarter), plus interest at 1 point above prime</li><li>Half of your SE tax is deducted before the Michigan rate applies; the federal 20% business income deduction is not</li></ul></details>
+      <details><summary>Live in a different state?</summary><p>Then this page doesn't apply. Michigan taxes residents on all income and nonresidents only on Michigan-source business income.</p></details>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ LANSING ============================ -->
+<div class="page col" id="page-lansing">
+  <div class="intro">
+    <h1>City of Lansing estimated payments</h1>
+    <p>Lansing has its own income tax: 1% if you live in the city, 0.5% if you only work there. If your city tax will be more than $100, Lansing wants quarterly payments, on dates that differ from the IRS. Your federal net profit carries over.</p>
+  </div>
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 1</span><h2>Your Lansing taxable income</h2>
+      <p>Residents are taxed on all profit. Nonresidents are taxed only on the share of work actually done inside Lansing city limits. East Lansing is a separate city with its own tax and its own forms.</p></div>
+    <div class="carry"><span>Net profit from the Federal page</span><b id="ln-carry">$0</b></div>
+    <div class="fields">
+      <div class="field"><span class="lbl">Where do you live?</span>
+        <div class="radio-row"><label><input type="radio" name="lnRes" value="res" checked> Inside Lansing (1%)</label><label><input type="radio" name="lnRes" value="non"> Outside Lansing, but some work is done in the city (0.5%)</label></div></div>
+      <div class="two">
+        <label class="field" id="lnShareField" hidden><span class="lbl">Share of your work done inside Lansing</span><input type="number" id="lnShare" min="0" max="100" step="5" value="100" inputmode="numeric"><span class="hint">Percent. Remote work from home outside the city doesn't count.</span></label>
+        <label class="field"><span class="lbl">Exemptions</span><input type="number" id="lnExempt" min="0" max="15" step="1" value="1" inputmode="numeric"><span class="hint">1 for yourself, plus 1 per dependent. $600 each.</span></label>
+        <label class="field"><span class="lbl">Total tax on your 2025 Lansing return</span><span class="money"><input type="number" id="lnPrior" min="0" step="10" placeholder="optional" inputmode="decimal"></span><span class="hint">Used for the second safe harbor below.</span></label>
+      </div>
+    </div>
+    <div class="lines" id="ln-lines"></div>
+    <div class="figs">
+      <div class="figure"><span class="big" id="ln-tax">$0</span><span class="lbl">Lansing tax on your profit</span></div>
+      <div class="figure"><span class="big" id="ln-q">$0</span><span class="lbl">Per quarterly payment</span></div>
+    </div>
+    <div class="checklist" id="ln-safe"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 2</span><h2>What you've already paid Lansing</h2></div>
+    <div class="rows" id="ln-paidRows"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 3</span><h2>What to pay, and when</h2>
+      <p>Four equal payments. Lansing's due dates are the last day of April, June, September, and January.</p></div>
+    <div class="owe" id="ln-oweBox"></div>
+    <div class="table-wrap"><table id="ln-schedule"></table></div>
+    <div class="plan" id="ln-plan"></div>
+    <p class="note" id="ln-note"></p>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><span class="eyebrow">Step 4</span><h2>How to pay Lansing</h2></div>
+    <ol class="steps">
+      <li><b>Download Form L-1040ES</b><span>From the Lansing Income Tax Department page at lansingmi.gov. The vouchers are at the bottom of the form.</span></li>
+      <li><b>Write a check to "City of Lansing"</b><span>Put your SSN, a daytime phone number, and "2026 L-1040ES" on it. Cash isn't accepted.</span></li>
+      <li><b>Mail or drop it off</b><span>Lansing Income Tax Department, 124 W. Michigan Ave., Lansing, MI 48933. First floor of City Hall. Questions: (517) 483-4115.</span></li>
+      <li><b>Check for online payment</b><span>The city's income tax page may offer card or direct-debit payment. Use it if available and keep the confirmation.</span></li>
+    </ol>
+    <div class="methods">
+      <div class="method"><b>Lansing Income Tax</b><p><a href="https://www.lansingmi.gov/231/Income-Tax" target="_blank" rel="noopener">lansingmi.gov/231/Income-Tax</a></p></div>
+    </div>
+    <div>
+      <details><summary>Lansing details used here</summary><ul><li>1% for residents, 0.5% for nonresidents on Lansing-source income only</li><li>$600 per exemption</li><li>Quarterly payments required if estimated city tax is over $100</li><li>Due April 30, June 30, September 30, 2026 and February 1, 2027 (January 31 is a Sunday)</li><li>No penalty or interest if your payments plus withholding reach 70% of this year's final tax, or 70% of last year's tax (Michigan City Income Tax Act, section 141.683)</li><li>Below 70%, the city charges interest at Michigan's rate on each late installment and may add a penalty. The estimate here shows the interest; the city's bill may be higher.</li></ul></details>
+      <details><summary>Other Michigan cities</summary><p>Twenty-four Michigan cities have an income tax, each with its own forms. East Lansing (1% / 0.5%), Detroit (2.4% / 1.2%), Grand Rapids, Flint, and others follow the same general rules but different rates. If you live or work in one of them, use that city's estimated form.</p></details>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // ---------- constants ----------
+  const WAGE_BASE=184500, ADD_MED={single:200000,mfj:250000,mfs:125000,hoh:200000};
+  const PERIODS=[{label:"January to March",short:"Jan 1 – Mar 31",months:3},{label:"April to May",short:"Apr 1 – May 31",months:2},{label:"June to August",short:"Jun 1 – Aug 31",months:3},{label:"September to December",short:"Sep 1 – Dec 31",months:4}];
+  const CUM_MONTHS=[3,5,8,12], AI_PCT=[0.225,0.45,0.675,0.90];
+  const DUE=[new Date(2026,3,15),new Date(2026,5,15),new Date(2026,8,15),new Date(2027,0,15)];
+  const LN_DUE=[new Date(2026,3,30),new Date(2026,5,30),new Date(2026,8,30),new Date(2027,1,1)];
+  const RETURN_DUE=new Date(2027,3,15), LN_RETURN_DUE=new Date(2027,3,30);
+  const MI_RATE=4.25/100, MI_EXEMPT=5900, LN_EXEMPT=600;
+  const STD={single:16100,mfj:32200,mfs:16100,hoh:24150};
+  const BRACKETS={single:[12400,50400,105700,201775,256225,640600],mfj:[24800,100800,211400,403550,512450,768700],mfs:[12400,50400,105700,201775,256225,384350],hoh:[17700,67450,105700,201750,256200,640600]};
+  const BRATES=[0.10,0.12,0.22,0.24,0.32,0.35,0.37];
+  const QBOUNDS=[new Date(2026,3,1),new Date(2026,6,1),new Date(2026,9,1),new Date(2027,0,1),new Date(2027,3,1),new Date(2027,6,1)];
+  const miRate=d=> d<new Date(2026,6,1)?0.0848:d<new Date(2027,0,1)?0.0785:0.0777;
+  const fedRate=d=>{ const q=d<QBOUNDS[0]?0:d<QBOUNDS[1]?1:d<QBOUNDS[2]?2:d<QBOUNDS[3]?3:4; return Math.max(0,num("r"+q))/100; };
+
+  const $=id=>document.getElementById(id);
+  const fmt=n=>(n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+  const fmt2=n=>(n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fdate=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  const days=(a,b)=>Math.max(0,Math.round((b-a)/86400000));
+  const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?0:v;};
+  const toDate=v=>{if(!v)return null;const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d);};
+  const isoLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const optional=id=>{const v=$(id).value.trim();return v===""?null:Math.max(0,parseFloat(v)||0);};
+
+  // ---------- repeated input rows ----------
+  const SAMPLE=[0,0,9000,12000];
+  $("incomeRows").innerHTML=PERIODS.map((p,i)=>`<label class="row"><span class="when"><b>${p.label}</b><span>${p.short} · ${p.months} months</span></span><span class="money"><input type="number" id="inc${i}" min="0" step="100" value="${SAMPLE[i]}" inputmode="decimal" aria-label="Net profit ${p.label}"></span></label>`).join("")
+    +`<div class="row total"><span>Net profit for the year</span><span id="incTotal">$0</span></div>`;
+  function paidRows(prefix,due,labels){
+    return [0,1,2,3].map(i=>`<div class="row three"><span class="when"><b>Payment ${i+1}</b><span>${labels?labels[i]+" · ":""}due ${fdate(due[i])}</span></span><span class="money"><input type="number" id="${prefix}p${i}" min="0" step="50" placeholder="0" inputmode="decimal" aria-label="Payment ${i+1} amount"></span><input type="date" id="${prefix}d${i}" aria-label="Payment ${i+1} date"></div>`).join("")
+      +`<div class="row total"><span>Paid so far</span><span id="${prefix}paidTotal">$0</span></div>`;
+  }
+  $("paidRows").innerHTML=paidRows("",DUE,PERIODS.map(p=>p.label));
+  $("mi-paidRows").innerHTML=paidRows("mi",DUE,PERIODS.map(p=>p.label));
+  $("ln-paidRows").innerHTML=paidRows("ln",LN_DUE);
+  $("asOf").value=isoLocal(new Date()); $("pickDate").value=isoLocal(new Date());
+  $("noPay").addEventListener("change",()=>{ const off=$("noPay").checked; $("paidRows").classList.toggle("off",off); [0,1,2,3].forEach(i=>{$("p"+i).disabled=off;$("d"+i).disabled=off;}); render(); });
+
+  // ---------- tax math ----------
+  function seTax(net,status){
+    const r={net,earn:0,ss:0,med:0,addl:0,total:0,half:0,under400:false};
+    if(net<=0)return r;
+    r.earn=net*0.9235;
+    if(r.earn<400){r.under400=true;return r;}
+    r.ss=Math.min(r.earn,WAGE_BASE)*0.124; r.med=r.earn*0.029; r.addl=Math.max(0,r.earn-ADD_MED[status])*0.009;
+    r.total=r.ss+r.med+r.addl; r.half=(r.ss+r.med)/2; return r;
+  }
+  function incomeTax(taxable,status){
+    const b=BRACKETS[status]; let t=0,lo=0;
+    for(let i=0;i<BRATES.length;i++){ const hi=i<b.length?b[i]:Infinity; if(taxable>lo) t+=(Math.min(taxable,hi)-lo)*BRATES[i]; lo=hi; }
+    return t;
+  }
+  function fedTax(net,status){
+    const se=seTax(net,status);
+    const agi=Math.max(0,net-se.half), std=STD[status], taxable=Math.max(0,agi-std), it=incomeTax(taxable,status);
+    return {se,agi,std,taxable,it,total:se.total+it};
+  }
+  function annualizedSchedule(cum,taxFn,reqAnnual,equal,credit){
+    credit=credit||0;
+    const reg=reqAnnual/4; if(equal) return [reg,reg,reg,reg];
+    let prior=0,carry=0; const out=[];
+    for(let i=0;i<4;i++){
+      const annIncome=cum[i]*12/CUM_MONTHS[i];
+      const line25=Math.max(0,AI_PCT[i]*taxFn(annIncome)-credit*(i+1)/4-prior);
+      const line26=reg+carry; const inst=Math.min(line25,line26);
+      carry=line26-inst; prior+=inst; out.push(inst);
+    }
+    return out;
+  }
+  function interest(amount,from,to,rateFn){
+    if(to<=from||amount<=0)return 0;
+    let t=from,total=0;
+    for(const b of QBOUNDS){ if(t<b&&to>b){ total+=amount*rateFn(t)*days(t,b)/365; t=b; } }
+    return total+amount*rateFn(t)*days(t,to)/365;
+  }
+  // payments applied oldest-first; interest from due date until paid or asOf
+  function penalty(required,due,payments,asOf,rateFn,stop){
+    if(stop&&asOf>stop) asOf=stop;
+    const out=required.map((r,i)=>({required:r,paid:0,outstanding:r,penalty:0,due:due[i],paidLate:0}));
+    const pays=payments.filter(p=>p.amt>0).sort((a,b)=>a.date-b.date);
+    for(const p of pays){ let left=p.amt;
+      for(const q of out){ if(left<=0)break; if(q.outstanding<=0)continue;
+        const apply=Math.min(left,q.outstanding);
+        q.penalty+=interest(apply,q.due,stop&&p.date>stop?stop:p.date,rateFn); if(p.date>q.due) q.paidLate+=apply;
+        q.outstanding-=apply; q.paid+=apply; left-=apply; } }
+    for(const q of out){ if(q.outstanding>0) q.penalty+=interest(q.outstanding,q.due,asOf,rateFn); }
+    return out;
+  }
+  const readPayments=(prefix,due)=>[0,1,2,3].map(i=>({amt:num(prefix+"p"+i),date:toDate($(prefix+"d"+i).value)||due[i]}));
+  const sum=a=>a.reduce((s,x)=>s+x,0);
+  function safeItem(ok,title,body,status){
+    return `<div class="item"><span class="mark ${ok?"ok":"no"}">${ok?"✓":"✕"}</span><div><h3>${title}</h3><p class="muted small">${body}</p><p class="status ${ok?"ok":"no"}">${status}</p></div></div>`;
+  }
+  function oweBox(id,total,paid){
+    $(id).innerHTML=`<div><span class="v">${fmt(total)}</span><span class="lbl">Tax for the year</span></div><div><span class="v">${fmt(paid)}</span><span class="lbl">Paid so far</span></div><div><span class="v">${fmt(Math.max(0,total-paid))}</span><span class="lbl">Still to pay</span></div>`;
+  }
+  function scheduleTable(id,cum,required,pen,due,asOf,notRequired){
+    let h=`<thead><tr><th>Payment</th><th>Due</th>${cum?'<th class="n">Earned so far</th>':""}<th class="n">Pay by then</th><th class="n">Paid</th><th class="n">Still owed</th></tr></thead><tbody>`;
+    for(let i=0;i<4;i++){
+      const q=pen[i]; let owed;
+      if(notRequired) owed='<td class="n muted" data-label="Still owed">Not required</td>';
+      else if(required[i]<0.5) owed='<td class="n muted" data-label="Still owed">Nothing due</td>';
+      else if(q.outstanding<0.5) owed='<td class="n ok" data-label="Still owed">Paid</td>';
+      else if(asOf>due[i]) owed=`<td class="n bad" data-label="Still owed">${fmt(q.outstanding)} past due</td>`;
+      else owed=`<td class="n" data-label="Still owed">${fmt(q.outstanding)}</td>`;
+      h+=`<tr><td class="ph" data-label="Payment">${i+1}</td><td data-label="Due">${fdate(due[i])}</td>${cum?`<td class="n" data-label="Earned so far">${fmt(cum[i])}</td>`:""}<td class="n" data-label="Pay by then">${fmt(required[i])}</td><td class="n" data-label="Paid">${q.paid?fmt(q.paid):"–"}</td>${owed}</tr>`;
+    }
+    h+=`<tr class="foot"><td class="ph" colspan="${cum?3:2}">Total</td><td class="n" data-label="Pay by then">${fmt(sum(required))}</td><td class="n" data-label="Paid">${fmt(sum(pen.map(q=>q.paid)))}</td><td class="n" data-label="Still owed">${notRequired?"–":fmt(sum(pen.map(q=>q.outstanding)))}</td></tr></tbody>`;
+    $(id).innerHTML=h;
+  }
+  // Plan: pay everything past due on date D, remaining installments on their due dates
+  function planFor(required,due,payments,asOf,D,rateFn,returnDue){
+    const base=penalty(required,due,payments,D,rateFn);
+    const catchUp=sum(base.filter(q=>q.due<=D).map(q=>q.outstanding));
+    const pen=penalty(required,due,payments.concat(catchUp>0?[{amt:catchUp,date:D}]:[]),D,rateFn);
+    const future=pen.filter(q=>q.due>D&&q.outstanding>0.5);
+    return {catchUp,penalty:sum(pen.map(q=>q.penalty)),future};
+  }
+  function renderPlan(id,ctx){
+    const {required,due,payments,asOf,rateFn,total,paid,returnDue,when,pickDate,label}=ctx;
+    const D=when==="today"?asOf:when==="date"?(pickDate||asOf):returnDue;
+    const p=planFor(required,due,payments,asOf,D,rateFn,returnDue);
+    const today=planFor(required,due,payments,asOf,asOf,rateFn,returnDue);
+    const remaining=Math.max(0,total-paid-p.catchUp-sum(p.future.map(q=>q.outstanding)));
+    const items=[];
+    const dLabel=d=>(when==="today"&&d===D?"Today, ":"")+fdate(d);
+    const ORD=["1st","2nd","3rd","4th"];
+    const qText=q=>{const n=due.indexOf(q.due); return n===3
+      ? "Your last quarterly payment for 2026 (the 4th and final one, not a new set of four). After this, nothing else is due until you file."
+      : "Your regular "+ORD[n]+" quarterly payment for 2026.";};
+    const futureSum=sum(p.future.map(q=>q.outstanding));
+    const canCombine=when!=="return"&&p.future.length>0;
+    const single=canCombine&&payMode==="one";
+    if(when==="return"){
+      p.future.forEach(q=>items.push([dLabel(q.due),q.outstanding,qText(q)]));
+      const all=p.catchUp+remaining;
+      if(all>0.5) items.push([fdate(returnDue),all,"Everything still owed when you file, including the payments you missed."]);
+    } else if(single){
+      items.push([dLabel(D),p.catchUp+futureSum,"One payment that covers all of your remaining 2026 quarterly payments"+(p.catchUp>0.5?" (the "+fmt(p.catchUp)+" you missed plus the "+fmt(futureSum)+" due "+fdate(p.future[p.future.length-1].due)+")":"")+". This is the minimum you need to pay in to stop any more penalty. Paying the later amount early costs nothing extra."]);
+      if(remaining>0.5) items.push([fdate(returnDue),remaining,"The rest of what you owe, paid when you file your return. You can also add it to the payment above to be done early."]);
+    } else {
+      if(p.catchUp>0.5) items.push([dLabel(D),p.catchUp,"Catch-up: covers the quarterly payments you've missed so far."]);
+      p.future.forEach(q=>items.push([dLabel(q.due),q.outstanding,qText(q)]));
+      if(remaining>0.5) items.push([fdate(returnDue),remaining,"The rest of what you owe, paid when you file your return."]);
+    }
+    const what=label==="interest"?"interest":"penalty";
+    const extra=p.penalty-today.penalty;
+    const penText = p.penalty<0.5 ? "No "+what+" if you follow this plan."
+      : when!=="today"&&extra>0.5 ? "Waiting adds about "+fmt2(extra)+". Paying today would bring it down to "+fmt2(today.penalty)+"."
+      : "This is interest on the payments that were late. It stops growing once you pay, and it's settled when you file.";
+    const planTotal=sum(items.map(r=>r[1]));
+    const modeSeg=canCombine?`<div class="field"><span class="lbl">How do you want to pay it?</span><div class="seg modeseg" role="tablist"><button type="button" role="tab" data-mode="split" aria-selected="${!single}">Split it up</button><button type="button" role="tab" data-mode="one" aria-selected="${single}">One payment</button></div><span class="hint">${single?"One payment now for the minimum you owe this year. The rest waits until you file.":"Catch up now, then make your regular payment on its due date."}</span></div>`:"";
+    const h=`${modeSeg}<p class="plan-title">Your payment plan</p><p class="note">${items.length>1?"These are "+items.length+" separate payments, made in order. Together they cover your full tax for 2026.":"One payment covers your full tax for 2026."}</p><div class="payplan">${items.map((r,i)=>`<div class="pay"><span class="d">${items.length>1?(i+1)+". ":""}${r[0]}</span><span class="a">${fmt(r[1])}</span><span class="w">${r[2]}</span></div>`).join("")}<div class="pay"><span class="d">Total of these payments</span><span class="a">${fmt(planTotal)}</span><span class="w">Plus what you've already paid, this equals your full tax for the year.</span></div></div><div class="penbox"><div class="pl"><span>Estimated ${what}</span><span>${fmt2(p.penalty)}</span></div><p>${penText}</p></div>`;
+    $(id).innerHTML=h;
+    return p;
+  }
+
+  let when="today", payMode="split";
+  document.addEventListener("click",e=>{const b=e.target.closest(".modeseg button"); if(!b)return; payMode=b.dataset.mode; render();});
+  document.querySelectorAll("#when button").forEach(b=>b.addEventListener("click",()=>{when=b.dataset.when;document.querySelectorAll("#when button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));$("pickWrap").hidden=when!=="date";render();}));
+
+  // ---------- render ----------
+  function render(){
+    const inc=[0,1,2,3].map(i=>Math.max(0,num("inc"+i)));
+    const cum=inc.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+    const net=cum[3], status=$("status").value;
+    const tax=seTax(net,status);
+    const asOf=toDate($("asOf").value)||new Date();
+    const pickDate=toDate($("pickDate").value);
+    const prior=optional("priorTax"), highAgi=$("highAgi").checked, equal=$("equalMethod").checked;
+    const payments=$("noPay").checked?[]:readPayments("",DUE); const paidTotal=sum(payments.map(p=>p.amt));
+    $("incTotal").textContent=fmt(net); $("paidTotal").textContent=fmt(paidTotal);
+
+    // Step 3 federal tax
+    const fed=fedTax(net,status), T=fed.total;
+    $("f-total").textContent=fmt(T); $("f-se").textContent=fmt(tax.total); $("f-it").textContent=fmt(fed.it);
+    $("f-itlines").innerHTML=[["Net profit",fmt(net)],["Less half of self-employment tax",fmt(-tax.half)],["Less 2026 standard deduction",fmt(-fed.std)],["Taxable income",fmt(fed.taxable)],["Federal income tax",fmt(fed.it),1],["Total federal tax (Part 1 + Part 2)",fmt(T),1]]
+      .map(r=>`<div class="${r[2]?"sum":""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+    $("f-lines").innerHTML=[["Net profit",fmt(net)],["Portion subject to SE tax (92.35%)",fmt(tax.earn)],["Social Security, 12.4%"+(tax.earn>WAGE_BASE?" (stops at $184,500)":""),fmt(tax.ss)],["Medicare, 2.9%",fmt(tax.med)],...(tax.addl>0?[["Additional Medicare, 0.9%",fmt(tax.addl)]]:[]),["Self-employment tax (Social Security + Medicare)",fmt(tax.total),1]]
+      .map(r=>`<div class="${r[2]?"sum":""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")+(tax.under400?`<div><span class="muted">Under $400 of SE earnings, so no SE tax is owed.</span><span></span></div>`:"");
+
+    // Step 4 safe harbor
+    const ninety=0.9*T; const pyMult=highAgi?1.1:1;
+    let req=ninety, reqWhy="90% of this year's federal tax", exempt=null;
+    if(T<1000){ exempt="Your total federal tax is under $1,000, so no quarterly payments are needed. Pay it with your return by April 15, 2027."; req=0; }
+    else if(prior===0){ exempt="You had no tax last year, so there's no penalty this year no matter when you pay (as long as you were a U.S. citizen or resident all of 2025). Paying quarterly is still a good habit so April isn't a shock."; req=0; }
+    else if(prior!==null&&prior*pyMult<ninety){ req=prior*pyMult; reqWhy=(highAgi?"110%":"100%")+" of last year's tax"; }
+    const items=[safeItem(T<1000,"You'll owe less than $1,000","Self-employment tax plus income tax, after any withholding. Small balances don't trigger quarterly payments.",T<1000?"Met. Federal tax is "+fmt(T)+".":"Not met. Federal tax is "+fmt(T)+".")];
+    items.push(safeItem(paidTotal>=ninety-0.5,"You pay in at least 90% of this year's tax","That's "+fmt(ninety)+" of federal tax, paid across the four due dates.",paidTotal>=ninety-0.5?"Met. You've paid "+fmt(paidTotal)+".":"Not yet. Need "+fmt(ninety-paidTotal)+" more by January 15, 2027."));
+    if(prior===null) items.push(safeItem(false,"You pay in at least 100% of last year's tax","If last year's tax was small, this is usually the easiest target.","Can't check yet. Enter your 2025 total tax above."));
+    else if(prior===0) items.push(safeItem(true,"You pay in at least 100% of last year's tax","Last year's tax was zero, so this is met automatically.","Met."));
+    else { const t=prior*pyMult; items.push(safeItem(paidTotal>=t-0.5,"You pay in at least "+(highAgi?"110%":"100%")+" of last year's tax","That's "+fmt(t)+", even if this year's tax turns out higher.",paidTotal>=t-0.5?"Met. You've paid "+fmt(paidTotal)+".":"Not yet. Need "+fmt(t-paidTotal)+" more by January 15, 2027.")); }
+    $("safeHarbor").innerHTML=items.join("");
+    $("target").innerHTML= exempt ? exempt : `<b>Your target: pay in ${fmt(req)} during the year</b> (${reqWhy}). That's the smallest amount that avoids a penalty. Whatever is left of the ${fmt(T)} is due with your return by April 15, 2027.`;
+
+    // Step 5 schedule + plan
+    const required=annualizedSchedule(cum,x=>fedTax(x,status).total,req,equal);
+    const pen=penalty(required,DUE,payments,asOf,fedRate,RETURN_DUE);
+    oweBox("owe",T,paidTotal);
+    scheduleTable("schedule",cum,required,pen,DUE,asOf,req===0);
+    const reg=req/4;
+    $("scheduleNote").innerHTML= req===0 ? "" : equal ? `Four equal payments of ${fmt(reg)}.` : (inc[0]===0&&inc[1]===0 ? `Nothing was due for the first two payments because you hadn't earned anything yet. To use these income-based amounts on your return, attach Form 2210 with Schedule AI and check box C; otherwise the IRS assumes four equal payments of ${fmt(reg)}.` : `"Pay by then" follows your income. If it was earned evenly, it matches four equal payments of ${fmt(reg)}. If not, attach Form 2210 Schedule AI to your return so the IRS uses these amounts.`);
+    const pastDue=sum(pen.filter(q=>q.due<=asOf).map(q=>q.outstanding));
+    $("whenField").hidden = req===0 || pastDue<0.5;
+    let plan=null;
+    if(req===0) $("plan").innerHTML=`<p class="plain">${exempt}</p>`;
+    else {
+      plan=renderPlan("plan",{required,due:DUE,payments,asOf,rateFn:fedRate,total:T,paid:paidTotal,returnDue:RETURN_DUE,when:pastDue<0.5?"today":when,pickDate});
+      if(pastDue<0.5) $("plan").insertAdjacentHTML("afterbegin",`<p class="plain"><b>You're caught up.</b> Nothing is past due as of ${fdate(asOf)}. Here's what's left.</p>`);
+    }
+    { const qp=sum(required), atReturn=Math.max(0,T-qp), penAmt=plan?plan.penalty:0;
+      const rows= req===0
+        ? [["Tax for the year",fmt(T)],["Quarterly payments required","$0"],["Due with your return by April 15, 2027 (no penalty)",fmt(T)],["Total you'll pay",fmt(T),1]]
+        : [["Tax for the year",fmt(T)],["Paid through quarterly payments ("+reqWhy+")",fmt(qp)],["Due with your return by April 15, 2027 (no penalty on this part)",fmt(atReturn)],["Late-payment penalty (estimated, added on top of your tax)",fmt2(penAmt)],["Total you'll pay, including the penalty",fmt2(T+penAmt),1]];
+      $("reconcile").innerHTML=`<div class="sum"><span>How your ${fmt(T)} breaks down</span><span></span></div>`+rows.map(r=>`<div class="${r[2]?"sum":""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")
+        +`<div><span class="muted small">The ${fmt(T)} is all tax, with no fees in it. The quarterly payments only have to cover ${req===0?"none of it":fmt(qp)}; the rest is due when you file. The only extra charge is the penalty line, which is interest for paying late and depends on when you pay (choose below).</span><span></span></div>`; }
+    { const q4=required[3]; const bal=Math.max(0,T-paidTotal); const penQ1to3=sum(pen.slice(0,3).map(q=>q.penalty));
+      $("skipNote").innerHTML= req===0 ? `<p>No January payment is required for you.</p>` : `<p>Yes, if you file your complete 2026 return and pay everything you owe by <b>February 1, 2027</b> (January 31 is a Sunday). The IRS then waives the penalty on the fourth payment only. Instead of ${fmt(q4)} on January 15, you'd pay the remaining ${fmt(bal)} with the return. You'll need all your 1099s, which are due to you by the same date. It doesn't change the ${fmt2(penQ1to3)} estimated on payments 1 to 3.</p><p>Can't file that early? Pay the ${fmt(q4)} on January 15 and file by April 15 as usual. The tax is the same either way.</p>`; }
+
+    // Summary
+    $("summary").textContent=[
+      `2026 FEDERAL TAX ON 1099 INCOME, as of ${fdate(asOf)}`,
+      `Net profit by period: ${inc.map(fmt).join(" / ")}  Total ${fmt(net)}`,
+      `Self-employment tax: ${fmt(tax.total)}  (SS ${fmt(tax.ss)}, Medicare ${fmt(tax.med)}${tax.addl?", Addl "+fmt(tax.addl):""})`,
+      `Federal income tax: ${fmt(fed.it)}  (taxable income ${fmt(fed.taxable)} after half of SE tax and the ${fmt(fed.std)} standard deduction)`,
+      `Total federal tax: ${fmt(T)}`,
+      `Penalty-free target: ${fmt(req)} (${req===0?"not required":reqWhy})`,
+      ...required.map((v,i)=>`  Payment ${i+1}  due ${fdate(DUE[i])}  pay ${fmt(v)}  paid ${fmt(pen[i].paid)}`),
+      `Paid so far ${fmt(paidTotal)}  Still to pay ${fmt(Math.max(0,T-paidTotal))}  Past due ${fmt(pastDue)}`,
+      plan?`Plan: ${plan.catchUp>0.5?"catch up "+fmt(plan.catchUp)+", then ":""}${plan.future.map(q=>fmt(q.outstanding)+" on "+fdate(q.due)).join(", ")||"nothing further until the return"}.  Est. penalty ${fmt2(plan.penalty)}`:"",
+      `Pay: irs.gov/payments/direct-pay > Estimated tax > 1040-ES > 2026`,
+      `Standard deduction only; no other adjustments, OBBB deductions, QBI deduction, or credits. Michigan and city tax are separate.`
+    ].filter(Boolean).join("\n");
+
+    renderMichigan(net,cum,tax,asOf,highAgi,equal);
+    renderLansing(net,asOf);
+  }
+
+  function renderMichigan(net,cum,tax,asOf,highAgi,equal){
+    const ex=Math.max(0,num("miExempt"))*MI_EXEMPT, withheld=Math.max(0,num("miWithheld"));
+    const miTaxFn=profit=>{const h=seTax(profit,$("status").value).half;return Math.max(0,profit-h-ex)*MI_RATE;};
+    const miTax=miTaxFn(net), owe=Math.max(0,miTax-withheld);
+    const prior=optional("miPrior"); const pyMult=highAgi?1.1:1;
+    $("mi-carry").textContent=fmt(net); $("mi-tax").textContent=fmt(miTax); $("mi-owe").textContent=fmt(owe);
+    $("mi-lines").innerHTML=[["Net profit",fmt(net)],["Less half of SE tax",fmt(-tax.half)],["Less exemptions ("+num("miExempt")+" × $5,900)",fmt(-ex)],["Michigan taxable income",fmt(Math.max(0,net-tax.half-ex))],["Tax at 4.25%",fmt(miTax),1]].map(r=>`<div class="${r[2]?"sum":""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+    const payments=readPayments("mi",DUE); const paidEst=sum(payments.map(p=>p.amt)); const paid=paidEst+withheld;
+    $("mipaidTotal").textContent=fmt(paidEst);
+    const ninety=0.9*miTax; let req=Math.max(0,ninety-withheld), why="90% of this year's Michigan tax", exempt=null;
+    if(owe<=500){exempt="You'll owe $500 or less after withholding, so Michigan doesn't require quarterly payments. Pay it with your MI-1040 by April 15, 2027.";req=0;}
+    else if(prior===0){exempt="No Michigan tax last year means no penalty this year. Paying quarterly is still a good idea.";req=0;}
+    else if(prior!==null&&prior*pyMult<ninety){req=Math.max(0,prior*pyMult-withheld);why=(highAgi?"110%":"100%")+" of last year's Michigan tax";}
+    const items=[safeItem(owe<=500,"You'll owe $500 or less","After any Michigan withholding.",owe<=500?"Met. You'd owe "+fmt(owe)+".":"Not met. You'd owe "+fmt(owe)+".")];
+    items.push(safeItem(paid>=ninety-0.5,"You pay in at least 90% of this year's tax","That's "+fmt(ninety)+", counting withholding and estimates.",paid>=ninety-0.5?"Met.":"Not yet. Need "+fmt(ninety-paid)+" more by January 15, 2027."));
+    if(prior===null) items.push(safeItem(false,"You pay in at least 100% of last year's Michigan tax","Enter last year's tax above to check.","Can't check yet. Enter your 2025 Michigan tax."));
+    else if(prior===0) items.push(safeItem(true,"You pay in at least 100% of last year's Michigan tax","Last year was zero, so this is met automatically.","Met."));
+    else { const t=prior*pyMult; items.push(safeItem(paid>=t-0.5,"You pay in at least "+(highAgi?"110%":"100%")+" of last year's Michigan tax","That's "+fmt(t)+".",paid>=t-0.5?"Met.":"Not yet. Need "+fmt(t-paid)+" more by January 15, 2027.")); }
+    $("mi-safe").innerHTML=items.join("");
+    $("mi-target").innerHTML=exempt?exempt:`<b>Your target: pay in ${fmt(req)} through estimates</b> (${why}${withheld?", after "+fmt(withheld)+" withheld":""}). Anything left is due with your MI-1040 by April 15, 2027.`;
+    const required=annualizedSchedule(cum,miTaxFn,req,equal,withheld);
+    const pen=penalty(required,DUE,payments,asOf,miRate);
+    oweBox("mi-oweBox",miTax,paid);
+    scheduleTable("mi-schedule",cum,required,pen,DUE,asOf,req===0);
+    if(req===0){ $("mi-plan").innerHTML=`<p class="plain">${exempt}</p>`; $("mi-note").textContent=""; }
+    else {
+      const p=renderPlan("mi-plan",{required,due:DUE,payments,asOf,rateFn:miRate,total:miTax,paid,returnDue:RETURN_DUE,when:"today",label:"interest"});
+      const shortfall=sum(pen.filter(q=>q.due<=asOf).map(q=>q.outstanding+q.paidLate));
+      const penPct=paidEst<0.5?0.25:0.10;
+      $("mi-note").textContent=`On top of interest, Michigan adds a penalty of ${paidEst<0.5?"25% because no estimates were paid":"10% of each quarter's shortfall"}: about ${fmt(shortfall*penPct)} on the ${fmt(shortfall)} paid late or still unpaid so far. Form MI-2210 figures the exact amount. If you use the income-based amounts, attach it with the annualized schedule; otherwise Treasury assumes four equal payments of ${fmt(req/4)}.`;
+    }
+  }
+
+  function renderLansing(net,asOf){
+    const res=document.querySelector('input[name="lnRes"]:checked').value==="res";
+    $("lnShareField").hidden=res;
+    const share=res?1:Math.min(100,Math.max(0,num("lnShare")))/100;
+    const ex=Math.max(0,num("lnExempt"))*LN_EXEMPT;
+    const taxable=Math.max(0,net*share-ex); const r=res?0.01:0.005; const lnTax=taxable*r;
+    const prior=optional("lnPrior");
+    $("ln-carry").textContent=fmt(net); $("ln-tax").textContent=fmt(lnTax); $("ln-q").textContent=fmt(lnTax/4);
+    $("ln-lines").innerHTML=[["Net profit"+(res?"":" × "+Math.round(share*100)+"% done in Lansing"),fmt(net*share)],["Less exemptions ("+num("lnExempt")+" × $600)",fmt(-ex)],["Lansing taxable income",fmt(taxable)],["Tax at "+(res?"1%":"0.5%"),fmt(lnTax),1]].map(x=>`<div class="${x[2]?"sum":""}"><span>${x[0]}</span><span>${x[1]}</span></div>`).join("");
+    const payments=readPayments("ln",LN_DUE); const paid=sum(payments.map(p=>p.amt));
+    $("lnpaidTotal").textContent=fmt(paid);
+    const needed=lnTax>100; const seventy=0.7*lnTax; const seventyPrior=prior!==null?0.7*prior:null;
+    const safe=!needed||paid>=seventy-0.5||(seventyPrior!==null&&paid>=seventyPrior-0.5);
+    $("ln-safe").innerHTML=safeItem(!needed,"Your city tax is $100 or less","Below that, Lansing doesn't ask for quarterly payments. Just pay with your L-1040 by April 30, 2027.",!needed?"Met. No quarterly payments needed.":"Not met. Estimated tax is "+fmt(lnTax)+", so quarterly payments are required.")
+      +safeItem(paid>=seventy-0.5,"You pay in at least 70% of this year's tax","That's "+fmt(seventy)+" through withholding and estimates. Lansing's bar is lower than the IRS's.",paid>=seventy-0.5?"Met. You've paid "+fmt(paid)+".":"Not yet. Need "+fmt(seventy-paid)+" more by February 1, 2027.")
+      +(prior===null?safeItem(false,"You pay in at least 70% of last year's Lansing tax","Enter last year's tax above to check.","Can't check yet. Enter your 2025 Lansing tax."):safeItem(paid>=seventyPrior-0.5,"You pay in at least 70% of last year's Lansing tax","That's "+fmt(seventyPrior)+".",paid>=seventyPrior-0.5?"Met.":"Not yet. Need "+fmt(seventyPrior-paid)+" more by February 1, 2027."));
+    const req=needed?lnTax:0; const required=[req/4,req/4,req/4,req/4];
+    const pen=penalty(required,LN_DUE,payments,asOf,miRate);
+    oweBox("ln-oweBox",lnTax,paid);
+    scheduleTable("ln-schedule",null,required,pen,LN_DUE,asOf,!needed);
+    if(!needed){ $("ln-plan").innerHTML=`<p class="plain">Your Lansing tax is ${fmt(lnTax)}, so no quarterly payments are required. Pay it with your L-1040 by April 30, 2027.</p>`; $("ln-note").textContent=""; }
+    else {
+      renderPlan("ln-plan",{required,due:LN_DUE,payments,asOf,rateFn:miRate,total:lnTax,paid,returnDue:LN_RETURN_DUE,when:"today",label:"interest"});
+      $("ln-note").textContent= safe ? "You're above Lansing's 70% line, so the city shouldn't charge interest or penalty even if individual installments were late." : "Lansing charges interest and may add a penalty only if you end the year below 70% of this year's or last year's tax. Getting above that line by February 1 makes the interest estimate above go away.";
+    }
+  }
+
+  // ---------- routing ----------
+  const PAGES=["federal","michigan","lansing"];
+  function route(){
+    const h=location.hash.replace("#",""); const p=PAGES.includes(h)?h:"federal";
+    PAGES.forEach(x=>{$("page-"+x).classList.toggle("active",x===p);});
+    document.querySelectorAll("nav a").forEach(a=>{ if(a.dataset.page===p) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    window.scrollTo({top:0});
+  }
+  window.addEventListener("hashchange",route); route();
+
+  // ---------- copy ----------
+  $("copyBtn").addEventListener("click",()=>{
+    const text=$("summary").textContent;
+    const done=()=>{$("copyMsg").textContent="Copied.";setTimeout(()=>$("copyMsg").textContent="",2000);};
+    const fallback=()=>{const rg=document.createRange();rg.selectNodeContents($("summary"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg);$("copyMsg").textContent="Text selected. Press Ctrl+C or Cmd+C.";};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback); else fallback();
+  });
+
+  document.querySelectorAll("input,select").forEach(el=>{ if(el.id!=="noPay"){el.addEventListener("input",render);el.addEventListener("change",render);} });
+  render();
+})();
+</script>
+
+</body></html>
