@@ -395,15 +395,15 @@ body.locked{overflow:hidden}
 <!-- ============ 5. FEDERAL TAX ============ -->
 <div class="page" data-step="federal">
   <div class="block">
-    <h1 tabindex="-1">Your 2026 federal tax</h1>
-    <p class="lead">This is <b>one bill</b>. It's made of two parts added together, and you pay the total through the same quarterly payments. You don't pay each part separately.</p>
+    <h1 tabindex="-1">Your estimated 2026 federal tax</h1>
+    <p class="lead">This is an <b>estimate of one bill</b>. It's made of two parts added together, and you pay the total through the same quarterly payments. You don't pay each part separately. Your actual tax may differ.</p>
   </div>
-  <div class="eq" aria-label="Total federal tax equals self-employment tax plus federal income tax">
-    <div class="eq-total"><span class="k">Your total federal tax</span><span class="v" id="f-total">$0</span><span class="s">This is the amount you owe the IRS for 2026</span></div>
+  <div class="eq" aria-label="Estimated total federal tax equals self-employment tax plus federal income tax">
+    <div class="eq-total"><span class="k">Estimated total federal tax</span><span class="v" id="f-total">$0</span><span class="s">About what you'll owe the IRS for 2026</span></div>
     <span class="op" aria-hidden="true">=</span>
-    <div class="eq-part"><span class="k">Part 1</span><span class="v" id="f-se">$0</span><span class="s">Self-employment tax</span></div>
+    <div class="eq-part"><span class="k">Part 1</span><span class="v" id="f-se">$0</span><span class="s">Estimated self-employment tax</span></div>
     <span class="op" aria-hidden="true">+</span>
-    <div class="eq-part"><span class="k">Part 2</span><span class="v" id="f-it">$0</span><span class="s">Federal income tax</span></div>
+    <div class="eq-part"><span class="k">Part 2</span><span class="v" id="f-it">$0</span><span class="s">Estimated federal income tax</span></div>
   </div>
   <section>
     <h2>Part 1 of your federal tax: Self-employment tax</h2>
@@ -426,11 +426,11 @@ body.locked{overflow:hidden}
 <div class="page" data-step="fedplan">
   <div class="block">
     <h1 tabindex="-1">Your federal payment plan</h1>
-    <p class="lead">First, how much you have to pay during the year to avoid a penalty. Then, when to pay it.</p>
+    <p class="lead">First, how much you have to pay during the year to avoid a penalty. Then, when to pay it. All amounts are estimates.</p>
   </div>
   <section class="first">
-    <h2>How to avoid a penalty</h2>
-    <p class="note">The IRS charges a penalty (really interest) if you don't pay enough during the year. You're in the clear if <b>any one</b> of these is true, so you only need to meet one. For the payment rules, it's not enough to reach the total by January: each quarter's share has to be paid by its own due date. The IRS calls these rules "safe harbors."</p>
+    <h2>Safe harbor rules: when no penalty applies</h2>
+    <p class="note">The IRS has situations, called <b>safe harbor rules</b>, where underpayment penalties don't apply. If you meet <b>any one</b> of the situations below, you won't be charged an underpayment penalty. <b>You still have to pay the tax itself.</b> For the payment rules, each quarter's share has to be paid by its own due date; reaching the total by January isn't enough.</p>
     <div class="checklist" id="f-safe"></div>
     <div class="plain" id="f-target"></div>
   </section>
@@ -447,21 +447,21 @@ body.locked{overflow:hidden}
 <!-- ============ 7. MICHIGAN ============ -->
 <div class="page" data-step="michigan">
   <div class="block">
-    <h1 tabindex="-1">Michigan tax and payment plan</h1>
+    <h1 tabindex="-1">Estimated Michigan tax and payment plan</h1>
     <p class="lead">Michigan taxes your profit at a flat 4.25% and expects quarterly payments on the same dates as the IRS if you'll owe more than $500.</p>
   </div>
   <section class="first">
-    <h2>Your Michigan tax</h2>
+    <h2>Your estimated Michigan tax</h2>
     <div class="lines" id="m-lines"></div>
     <div class="figs">
-      <div class="figure"><span class="big" id="m-tax">$0</span><span class="lbl">Michigan tax for 2026</span></div>
-      <div class="figure"><span class="big" id="m-owe">$0</span><span class="lbl">After W-2 withholding</span></div>
+      <div class="figure"><span class="big" id="m-tax">$0</span><span class="lbl">Estimated Michigan tax for 2026</span></div>
+      <div class="figure"><span class="big" id="m-owe">$0</span><span class="lbl">Estimated, after W-2 withholding</span></div>
     </div>
     <p class="note" id="m-carry"></p>
   </section>
   <section>
-    <h2>How to avoid a Michigan penalty</h2>
-    <p class="note">Same idea as federal: you're in the clear if any one of these is true. Michigan's penalty is steeper than the IRS's: 10% of each late amount (25% if you made no estimated payments at all), plus interest.</p>
+    <h2>Michigan safe harbor rules: when no penalty applies</h2>
+    <p class="note">Michigan has its own <b>safe harbor rules</b>, much like the IRS's. If you meet <b>any one</b> of the situations below, you won't be charged an underpayment penalty. <b>You still have to pay the tax itself.</b> If you don't meet one, Michigan's penalty is steeper than the IRS's: 10% of each late amount (25% if you made no estimated payments at all), plus interest.</p>
     <div class="checklist" id="m-safe"></div>
     <div class="plain" id="m-target"></div>
   </section>
@@ -477,7 +477,7 @@ body.locked{overflow:hidden}
 <!-- ============ 8. CITY ============ -->
 <div class="page" data-step="city">
   <div class="block">
-    <h1 tabindex="-1">City income tax</h1>
+    <h1 tabindex="-1">Estimated city income tax</h1>
     <p class="lead" id="c-lead"></p>
   </div>
   <div id="c-cards" class="block"></div>
@@ -544,7 +544,7 @@ body.locked{overflow:hidden}
 <!-- ============ 10. SUMMARY ============ -->
 <div class="page" data-step="summary">
   <div class="block">
-    <h1 tabindex="-1">Your summary</h1>
+    <h1 tabindex="-1">Your summary (estimates)</h1>
     <p class="lead">Everything in one place. Copy it into a note or an email to yourself so you have the amounts and dates handy.</p>
   </div>
   <div class="block" id="s-cards"></div>
@@ -635,8 +635,8 @@ body.locked{overflow:hidden}
   $("c-cards").innerHTML=CITIES.map(c=>`<div class="citycard" data-city="${c.key}">
     <h2>${c.full}</h2>
     <div class="lines" id="${c.prefix}-lines"></div>
-    <div class="figs"><div class="figure"><span class="big" id="${c.prefix}-tax">$0</span><span class="lbl">${c.name} tax for 2026</span></div></div>
-    <h3>How to avoid interest</h3>
+    <div class="figs"><div class="figure"><span class="big" id="${c.prefix}-tax">$0</span><span class="lbl">Estimated ${c.name} tax for 2026</span></div></div>
+    <h3>Safe harbor rules: when no interest applies</h3>
     <div class="checklist" id="${c.prefix}-safe"></div>
     <div class="plain" id="${c.prefix}-target"></div>
     <div class="block" id="${c.prefix}-timing">${timingHTML(c.prefix,CITY_RETURN_DUE)}</div>
@@ -788,7 +788,7 @@ body.locked{overflow:hidden}
     const items=plan.items;
     if(!items.length) return `<div class="next"><span class="k">You're all set</span><span class="d">Nothing more to pay for your 2026 ${jur} tax.</span><span class="w">You've paid ${fmt(paid)}, which covers the full ${fmt(total)}.</span></div>`;
     const first=items[0];
-    let h=`<h2>Your payment plan</h2><div class="next"><span class="k">Your next payment</span><span class="amt">${fmt(first.amt)}</span><span class="d">${first.label}</span><span class="w">${first.why}</span></div>`;
+    let h=`<h2>Your estimated payment plan</h2><div class="next"><span class="k">Your next payment (estimated)</span><span class="amt">${fmt(first.amt)}</span><span class="d">${first.label}</span><span class="w">${first.why}</span></div>`;
     // breakdown: how the year's tax is split
     const q=items.filter(i=>i.kind==="q"), restI=items.find(i=>i.kind==="rest"), allNow=items.find(i=>i.kind==="allNow"), retAll=items.find(i=>i.kind==="returnAll");
     const list=a=>a.map(i=>`<li><span>${i.label}</span><b>${fmt(i.amt)}</b></li>`).join("");
@@ -799,7 +799,7 @@ body.locked{overflow:hidden}
     if(restI) rows+=`<div class="brow">${num()}<div><b>The rest, with your return</b><small>Due ${fdate(returnDue)}. No penalty on this part.</small></div><span class="ba">${fmt(restI.amt)}</span></div>`;
     if(allNow) rows+=`<div class="brow">${num()}<div><b>Everything now</b><small>${allNow.label}. Your quarterly payments plus the part that could have waited until ${fdate(returnDue)}.</small></div><span class="ba">${fmt(allNow.amt)}</span></div>`;
     if(retAll) rows+=`<div class="brow">${num()}<div><b>Everything, with your return</b><small>${fdate(returnDue)}. Skipping the quarterly payments is why there's a penalty below.</small></div><span class="ba">${fmt(retAll.amt)}</span></div>`;
-    rows+=`<div class="brow tot"><span></span><div><b>Your 2026 ${jur} tax</b></div><span class="ba">${fmt(total)}</span></div>`;
+    rows+=`<div class="brow tot"><span></span><div><b>Your estimated 2026 ${jur} tax</b></div><span class="ba">${fmt(total)}</span></div>`;
     h+=`<div class="brk">${rows}</div>`;
     // penalty: separate, estimated, two ways to pay it
     const title=chargeName.charAt(0).toUpperCase()+chargeName.slice(1);
@@ -843,7 +843,7 @@ body.locked{overflow:hidden}
     $("f-total").textContent=fmt(T); $("f-se").textContent=fmt(se.total); $("f-it").textContent=fmt(fed.it);
     $("f-lines").innerHTML=linesHTML([["Net profit",fmt(net)],["Part subject to SE tax (92.35%)",fmt(se.earn)],["Social Security, 12.4%"+(se.earn>WAGE_BASE?" (stops at $184,500)":""),fmt(se.ss)],["Medicare, 2.9%",fmt(se.med)],...(se.addl>0?[["Additional Medicare, 0.9%",fmt(se.addl)]]:[]),["Self-employment tax",fmt(se.total),1]])
       +(se.under400?`<div><span class="muted">Under $400 of SE earnings, so no SE tax is owed.</span><span></span></div>`:"");
-    $("f-itlines").innerHTML=linesHTML([["Net profit",fmt(net)],["Less half of your self-employment tax",fmt(-se.half)],["Adjusted gross income",fmt(fed.agi)],["Less standard deduction"+(fed.stdUsed<fed.std-0.5?" (you only need "+fmt(fed.stdUsed)+" of the "+fmt(fed.std)+")":""),fmt(-fed.stdUsed)],["Taxable income",fmt(fed.taxable)],["Federal income tax",fmt(fed.it),1],["Total federal tax (Part 1 + Part 2)",fmt(T),1]]);
+    $("f-itlines").innerHTML=linesHTML([["Net profit",fmt(net)],["Less half of your self-employment tax",fmt(-se.half)],["Adjusted gross income",fmt(fed.agi)],["Less standard deduction"+(fed.stdUsed<fed.std-0.5?" (you only need "+fmt(fed.stdUsed)+" of the "+fmt(fed.std)+")":""),fmt(-fed.stdUsed)],["Taxable income",fmt(fed.taxable)],["Federal income tax",fmt(fed.it),1],["Estimated total federal tax (Part 1 + Part 2)",fmt(T),1]]);
 
     const fpay=readPayments("f",DUE), fpaid=sum(fpay.map(p=>p.amt));
     $("fpaidTotal").textContent=fmt(fpaid);
@@ -852,11 +852,11 @@ body.locked{overflow:hidden}
     if(T<1000){ exempt=`Your federal tax is ${fmt(T)}, under $1,000, so no quarterly payments are needed. Pay it with your return by April 15, 2027.`; req=0; }
     else if(prior===0){ exempt="You owed no federal tax for 2025, so there's no penalty this year no matter when you pay (as long as you were a U.S. citizen or resident all of 2025). Paying quarterly is still a good habit so April isn't a shock."; req=0; }
     else if(prior!==null&&prior*mult<ninety){ req=prior*mult; reqWhy=multTxt+" of your 2025 federal tax"; }
-    $("f-target").innerHTML=exempt?exempt:`<b>Your target: pay ${fmt(req)} during the year, split across the four due dates</b>. That's ${reqWhy}${prior!==null&&prior>0&&req<ninety-0.5?", which is smaller than 90% of this year's tax":""}, and it's the least you can pay quarterly without a penalty. The rest of the ${fmt(T)} can wait until you file by April 15, 2027.`;
+    $("f-target").innerHTML=exempt?exempt:`<b>Your estimated target: pay ${fmt(req)} during the year, split across the four due dates</b>. That's ${reqWhy}${prior!==null&&prior>0&&req<ninety-0.5?", which is smaller than 90% of this year's tax":""}, and it's the least you can pay quarterly without a penalty. The rest of the ${fmt(T)} can wait until you file by April 15, 2027.`;
 
     const fReq=req===0?[0,0,0,0]:annualizedSchedule(cum,x=>fedTax(x,status).total,req,equal);
     const fPenNow=penalty(fReq,DUE,fpay,asOf,fedRate,RETURN_DUE);
-    const fs=[safeItem(T<1000?"ok":"no","You'll owe less than $1,000 when you file","Your 2026 federal tax minus any withholding. (This planner assumes no withholding from a job.)",(T<1000?"Yes. ":"No. ")+"Your federal tax is "+fmt(T)+".")];
+    const fs=[safeItem(T<1000?"ok":"no","You'll owe less than $1,000 when you file","Your 2026 federal tax minus any withholding. (This planner assumes no withholding from a job.)",(T<1000?"Yes. ":"No. ")+"Your estimated federal tax is "+fmt(T)+".")];
     fs.push(ruleItem("You pay at least 90% of this year's tax, on time","That's "+fmt(ninety)+", paid in four parts by the four due dates (April 15, June 15, September 15 and January 15).",ninety,fpaid,fPenNow,asOf));
     if(prior===null) fs.push(safeItem("na","You pay at least "+multTxt+" of last year's tax, on time","Your total tax for 2025, paid in four parts by the four due dates. Often the easier target if you earned less in 2025.","Unknown. Add your 2025 federal tax in step 4 to check this."));
     else if(prior===0) fs.push(safeItem("ok","You owed no federal tax last year","With zero total tax for 2025 (and a full-year 2025 return as a U.S. citizen or resident), there's no penalty for 2026.","Yes."));
@@ -892,10 +892,10 @@ body.locked{overflow:hidden}
     if(miOwe<=500){mExempt=`You'll owe ${fmt(miOwe)} after withholding, which is $500 or less, so Michigan doesn't require quarterly payments. Pay it with your MI-1040 by April 15, 2027.`;mReq=0;}
     else if(miPrior===0){mExempt="You owed no Michigan tax for 2025, so there's no Michigan penalty this year. Paying quarterly is still a good idea.";mReq=0;}
     else if(miPrior!==null&&miPrior*mult<mNinety){mReq=Math.max(0,miPrior*mult-withheld);mWhy=multTxt+" of your 2025 Michigan tax";}
-    $("m-target").innerHTML=mExempt?mExempt:`<b>Your target: pay ${fmt(mReq)} in estimated payments</b>, which is ${mWhy}${withheld?" after the "+fmt(withheld)+" withheld":""}. The rest can wait until you file your MI-1040 by April 15, 2027.`;
+    $("m-target").innerHTML=mExempt?mExempt:`<b>Your estimated target: pay ${fmt(mReq)} in estimated payments</b>, which is ${mWhy}${withheld?" after the "+fmt(withheld)+" withheld":""}. The rest can wait until you file your MI-1040 by April 15, 2027.`;
     const mReqs=mReq===0?[0,0,0,0]:annualizedSchedule(cum,miTaxFn,mReq,equal,withheld);
     const mPenNow=penalty(mReqs,DUE,mpay,asOf,miRate);
-    const ms=[safeItem(miOwe<=500?"ok":"no","You'll owe $500 or less after withholding","Below that, Michigan doesn't require quarterly payments.",(miOwe<=500?"Yes. ":"No. ")+"You'd owe "+fmt(miOwe)+".")];
+    const ms=[safeItem(miOwe<=500?"ok":"no","You'll owe $500 or less after withholding","Below that, Michigan doesn't require quarterly payments.",(miOwe<=500?"Yes. ":"No. ")+"You'd owe an estimated "+fmt(miOwe)+".")];
     ms.push(ruleItem("You pay at least 90% of this year's tax, on time","That's "+fmt(mNinety)+", counting withholding and estimated payments made by each due date.",mNinety,mPaid,mPenNow,asOf));
     if(miPrior===null) ms.push(safeItem("na","You pay at least "+multTxt+" of last year's Michigan tax, on time","Your total Michigan tax for 2025. Often the easier target.","Unknown. Add your 2025 Michigan tax in step 4 to check this."));
     else if(miPrior===0) ms.push(safeItem("ok","You owed no Michigan tax last year","No 2025 tax means no 2026 penalty.","Yes."));
@@ -936,14 +936,14 @@ body.locked{overflow:hidden}
       const pr=optional(c.prefix+"Prior"); const needed=tax>100;
       const seventy=0.7*tax, seventyPr=pr!==null?0.7*pr:null;
       const target=needed?Math.min(seventy,seventyPr!==null?seventyPr:Infinity):0;
-      let cs0=safeItem(!needed?"ok":"no","Your "+c.name+" tax is $100 or less","Below that, no quarterly payments are needed. Just pay with your "+c.ret+" by April 30, 2027.",(!needed?"Yes. ":"No. ")+"Your "+c.name+" tax is "+fmt(tax)+".");
+      let cs0=safeItem(!needed?"ok":"no","Your "+c.name+" tax is $100 or less","Below that, no quarterly payments are needed. Just pay with your "+c.ret+" by April 30, 2027.",(!needed?"Yes. ":"No. ")+"Your estimated "+c.name+" tax is "+fmt(tax)+".");
       let cs=safeItem(paid>=seventy-0.5?"ok":"no","You pay at least 70% of this year's tax","That's "+fmt(seventy)+". The cities' bar is lower than the IRS's.",paid>=seventy-0.5?"Done. You've paid "+fmt(paid)+".":"Not yet. "+fmt(seventy-paid)+" more is needed by February 1, 2027.");
       cs+=pr===null?safeItem("na","You pay at least 70% of last year's "+c.name+" tax","Often lower if you didn't live there last year.","Unknown. Add your 2025 "+c.name+" tax in step 4 to check this.")
         :safeItem(paid>=seventyPr-0.5?"ok":"no","You pay at least 70% of last year's "+c.name+" tax","That's "+fmt(seventyPr)+".",paid>=seventyPr-0.5?"Done.":"Not yet. "+fmt(seventyPr-paid)+" more is needed by February 1, 2027.");
       $(c.prefix+"-safe").innerHTML=needed?cs0+cs:cs0;
       $(c.prefix+"-target").innerHTML=!needed?`Your ${c.name} tax is ${fmt(tax)}, so no quarterly payments are required. Pay it with your ${c.ret} by April 30, 2027.`
         :target<0.5?`You owed no ${c.name} tax for 2025, so the city won't charge interest for 2026. Paying quarterly is still a good idea.`
-        :`<b>Your target: pay ${fmt(target)} in four equal payments of ${fmt(target/4)}</b>, which is 70% of ${target<seventy-0.5?"your 2025":"this year's"} ${c.name} tax. The rest can wait until you file your ${c.ret} by April 30, 2027.`;
+        :`<b>Your estimated target: pay ${fmt(target)} in four equal payments of ${fmt(target/4)}</b>, which is 70% of ${target<seventy-0.5?"your 2025":"this year's"} ${c.name} tax. The rest can wait until you file your ${c.ret} by April 30, 2027.`;
       const reqs=[0,1,2,3].map(()=>target/4);
       const penNow=penalty(reqs,CITY_DUE,pay,asOf,miRate);
       const past=sum(penNow.filter(q=>q.due<=asOf).map(q=>q.outstanding));
@@ -979,20 +979,20 @@ body.locked{overflow:hidden}
     const {I,T,fed,fpaid,fPlan,req,reqWhy,miTax,mPaid,mPlan,mChg,cityR}=R;
     const card=(title,total,paid,plan,charge,chargeName)=>{
       const first=plan.items[0];
-      return `<div class="carry"><span><b style="font-size:1rem">${title}</b><br><span class="muted small">Tax ${fmt(total)} · paid ${fmt(paid)}${charge>0.005?" · est. "+chargeName+" "+fmt2(charge):""}</span></span><span style="text-align:right">${first?`<b>${fmt(first.amt)}</b><br><span class="small muted">next, ${first.label}</span>`:"<b>Paid</b>"}</span></div>`;
+      return `<div class="carry"><span><b style="font-size:1rem">${title}</b><br><span class="muted small">Est. tax ${fmt(total)} · paid ${fmt(paid)}${charge>0.005?" · est. "+chargeName+" "+fmt2(charge):""}</span></span><span style="text-align:right">${first?`<b>${fmt(first.amt)}</b><br><span class="small muted">next, ${first.label}</span>`:"<b>Paid</b>"}</span></div>`;
     };
     $("s-cards").innerHTML=card("Federal (IRS)",T,fpaid,fPlan,fPlan.interest,"penalty")+card("Michigan",miTax,mPaid,mPlan,mChg,"interest + penalty")+cityR.map(x=>card(x.c.full,x.tax,x.paid,x.plan,x.charge,"interest")).join("");
     const planLines=plan=>plan.items.length?plan.items.map(it=>`  ${it.label.padEnd(20)} ${fmt(it.amt).padStart(9)}`):["  Nothing more to pay."];
     const L=[`2026 ESTIMATED TAX PLAN, as of ${fdate(I.asOf)}`,
       `Net profit by period: ${I.inc.map(fmt).join(" / ")}   Total ${fmt(I.net)}`,
       `Filing status: ${STATUS_NAME[I.status]}   Exemptions: ${I.exN}`,``,
-      `FEDERAL  tax ${fmt(T)} (SE ${fmt(fed.se.total)} + income ${fmt(fed.it)})   paid ${fmt(fpaid)}`,
+      `FEDERAL  est. tax ${fmt(T)} (SE ${fmt(fed.se.total)} + income ${fmt(fed.it)})   paid ${fmt(fpaid)}`,
       `  Penalty-free target: ${req===0?"no quarterly payments required":fmt(req)+" ("+reqWhy+")"}`,
       ...planLines(fPlan),`  Est. penalty ${fmt2(fPlan.interest)}`,
       `  Pay: irs.gov/payments/direct-pay > Estimated tax > 1040-ES > 2026`,``,
-      `MICHIGAN  tax ${fmt(miTax)}   paid ${fmt(mPaid)}`,...planLines(mPlan),`  Est. interest + penalty ${fmt2(mChg)}`,
+      `MICHIGAN  est. tax ${fmt(miTax)}   paid ${fmt(mPaid)}`,...planLines(mPlan),`  Est. interest + penalty ${fmt2(mChg)}`,
       `  Pay: michigan.gov/taxes > MI-1040ES > 2026`];
-    cityR.forEach(x=>L.push(``,`${x.c.full.toUpperCase()}  tax ${fmt(x.tax)}   paid ${fmt(x.paid)}`,...planLines(x.plan),`  Est. interest ${fmt2(x.charge)}`,`  Pay: ${x.c.es} voucher, check to "${x.c.full}"`));
+    cityR.forEach(x=>L.push(``,`${x.c.full.toUpperCase()}  est. tax ${fmt(x.tax)}   paid ${fmt(x.paid)}`,...planLines(x.plan),`  Est. interest ${fmt2(x.charge)}`,`  Pay: ${x.c.es} voucher, check to "${x.c.full}"`));
     if(!cityR.length) L.push(``,`CITY TAX  none (didn't live or work in Lansing or East Lansing)`);
     L.push(``,`Estimate only: standard deduction; no QBI, OBBB deductions, other income or credits.`);
     $("summary").textContent=L.join("\n");
